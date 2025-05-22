@@ -8,13 +8,6 @@ $result = mysqli_query($conn, "SELECT a.*, u.username as admin_name
 if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['id'])) {
     $id = $_GET['id'];
 
-    $query = "SELECT gambar FROM ayat_harian WHERE id = $id";
-    $res = mysqli_query($conn, $query);
-    $row = mysqli_fetch_assoc($res);
-    if ($row && file_exists($row['gambar'])) {
-        unlink($row['gambar']);
-    }
-
     $stmt = $conn->prepare("DELETE FROM ayat_harian WHERE id = ?");
     $stmt->bind_param("i", $id);
 
@@ -46,91 +39,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
 <body>
     <div class="wrapper">
-        <!-- Sidebar -->
-        <nav class="sidebar">
-            <div class="sidebar-header">
-                <i class="fas fa-church fa-2x"></i>
-                <h3>Admin Gereja</h3>
-            </div>
-            <ul class="sidebar-menu">
-                <li>
-                    <a href="dashboard.php" class="<?= ($current_page == 'dashboard.php') ? 'active' : '' ?>">
-                        <i class="fas fa-tachometer-alt"></i> Dashboard
-                    </a>
-                </li>
-                <li>
-                    <a href="ayat_harian_admin.php" class="<?= ($current_page == 'ayat_harian_admin.php') ? 'active' : '' ?>">
-                        <i class="fas fa-book-bible"></i> Ayat Harian
-                    </a>
-                </li>
-                <li>
-                    <a href="jadwal_ibadah.php" class="<?= ($current_page == 'jadwal_ibadah.php') ? 'active' : '' ?>">
-                        <i class="fas fa-calendar-alt"></i> Jadwal Ibadah
-                    </a>
-                </li>
-                <li>
-                    <a href="program_pelayanan.php" class="<?= ($current_page == 'program_pelayanan.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder "></i> Program Pelayanan
-                    </a>
-                </li>
-                <li>
-                    <a href="galeri.php" class="<?= ($current_page == 'galeri.php') ? 'active' : '' ?>">
-                    <i class="fas  fa-light fa-file "></i>Galeri
-                    </a>
-                </li>
-                <li>
-                    <a href="jemaat.php" class="<?= ($current_page == 'jemaat.php') ? 'active' : '' ?>">
-                    <i class="fas fa-users"></i>Jemaat
-                    </a>
-                </li>
-                <li>
-                    <a href="warta_jemaat.php" class="<?= ($current_page == 'warta_jemaat.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-address-book"></i>Warta Jemaat
-                    </a>
-                </li>
-                <li>
-                    <a href="struktur_gereja.php" class="<?= ($current_page == 'struktur_gereja.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-landmark"></i>Struktur Gereja
-                    </a>
-                </li>
-                <li>
-                    <a href="koor.php" class="<?= ($current_page == 'koor.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Koor
-                    </a>
-                </li>
-                <li>
-                    <a href="acara_koor.php" class="<?= ($current_page == 'acara_koor.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Acara Koor
-                    </a>
-                </li>
-                <li>
-                    <a href="event_galeri.php" class="<?= ($current_page == 'event_galeri.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Event Galeri
-                    </a>
-                </li>
-                <li>
-                    <a href="remaja_naposo.php" class="<?= ($current_page == 'remaja_naposo.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Remaja Naposo
-                    </a>
-                </li>
-                <li>
-                    <a href="peta.php" class="<?= ($current_page == 'peta.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-location-dot"></i>Peta/Maps
-                    </a>
-                </li>
-                <li>
-                    <a href="pengaturan.php" class="<?= ($current_page == 'pengaturan.php') ? 'active' : '' ?>">
-                        <i class="fas fa-cog"></i> Pengaturan
-                    </a>
-                </li>
-                <li>
-                    <a href="logout.php">
-                        <i class="fas fa-sign-out-alt"></i> Keluar
-                    </a>
-                </li>
-            </ul>
-
-        </nav>
+        <?php include "../templates/sidebar.php"; ?>
         <!-- Content Area -->
         <div class="content">
             <div class="content-header">
@@ -155,10 +64,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 <th>No</th>
                                 <th>Tanggal</th>
                                 <th>Referensi</th>
-                                <th>Gambar</th>
                                 <th>Ayat</th>
                                 <th>Penginput</th>
-                                <th>Aksi</th>
+                                <th style="padding-left: 60px;">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -169,17 +77,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                         <td><?php echo $no++; ?></td>
                                         <td><?php echo date('d M Y', strtotime($row['tanggal_dibuat'])); ?></td>
                                         <td><?php echo htmlspecialchars($row['referensi']); ?></td>
-                                        <td>
-                                        <?php if (!empty($row['gambar']) && file_exists('uploads/ayat/' . $row['gambar'])): ?>
-                                            <img src="<?php echo 'uploads/ayat/' . htmlspecialchars($row['gambar']); ?>" alt="Gambar Ayat" style="width: 100px; height: auto;">
-                                        <?php else: ?>
-                                            <span>Tidak ada gambar</span>
-                                        <?php endif; ?>
-                                        </td>
                                         <td><?php echo htmlspecialchars($row['ayat']); ?></td>
                                         <td><?php echo htmlspecialchars($row['admin_name']); ?></td>
                                         <td>
-                                            <div class="action-buttons">
                                                 <button class="btn btn-sm btn-view"
                                                     onclick="window.location.href='edit_ayat_harian.php?id=<?php echo $row['id']; ?>'">
                                                     <i class="fas fa-edit"></i> Edit
@@ -188,7 +88,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                                     onclick="confirmDelete(<?php echo $row['id']; ?>)">
                                                     <i class="fas fa-trash"></i> Hapus
                                                 </button>
-                                            </div>
                                         </td>
                                     </tr>
                                 <?php endwhile; ?>

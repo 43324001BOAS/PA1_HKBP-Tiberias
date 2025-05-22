@@ -7,17 +7,17 @@ $result = mysqli_query($conn, "SELECT * FROM koor ORDER BY id DESC");
 
 // Handle hapus data
 if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['id'])) {
-    $id = $_GET['id'];
+  $id = $_GET['id'];
 
-    $stmt = $conn->prepare("DELETE FROM koor WHERE id = ?");
-    $stmt->bind_param("i", $id);
+  $stmt = $conn->prepare("DELETE FROM koor WHERE id = ?");
+  $stmt->bind_param("i", $id);
 
-    if ($stmt->execute()) {
-        header("Location: koor.php?status=deleted");
-        exit;
-    } else {
-        die("Error menghapus data: " . $stmt->error);
-    }
+  if ($stmt->execute()) {
+    header("Location: koor.php?status=deleted");
+    exit;
+  } else {
+    die("Error menghapus data: " . $stmt->error);
+  }
 }
 
 $current_page = basename($_SERVER['PHP_SELF']);
@@ -40,6 +40,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
 <!--<![endif]-->
 
 <!-- Head BEGIN -->
+
 <head>
   <meta charset="utf-8">
   <title>HKBP TIberias </title>
@@ -61,18 +62,21 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <link rel="shortcut icon" href="favicon.ico">
 
   <!-- Fonts START -->
-  <link href="http://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|PT+Sans+Narrow|Source+Sans+Pro:200,300,400,600,700,900&amp;subset=all" rel="stylesheet" type="text/css">
+  <link
+    href="http://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|PT+Sans+Narrow|Source+Sans+Pro:200,300,400,600,700,900&amp;subset=all"
+    rel="stylesheet" type="text/css">
   <!-- Fonts END -->
 
-  <!-- Global styles START -->          
+  <!-- Global styles START -->
   <link href="assets/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet">
   <link href="assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Global styles END --> 
-   
+  <!-- Global styles END -->
+
   <!-- Page level plugin styles START -->
   <link href="assets/pages/css/animate.css" rel="stylesheet">
   <link href="assets/plugins/fancybox/source/jquery.fancybox.css" rel="stylesheet">
   <link href="assets/plugins/owl.carousel/assets/owl.carousel.css" rel="stylesheet">
+  <link href="oke.css" rel="stylesheet">
   <!-- Page level plugin styles END -->
 
   <!-- Theme styles START -->
@@ -86,32 +90,32 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
 </head>
 <!-- Head END -->
 <style>
-   .gallery-grid {
+  .gallery-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 30px;
     margin-top: 20px;
-}
+  }
 
-.gallery-card {
+  .gallery-card {
     background: #fff;
     border: 1px solid #ddd;
     border-radius: 8px;
     overflow: hidden;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-}
+  }
 
-.gallery-image {
+  .gallery-image {
     width: 100%;
     height: 250px;
     object-fit: cover;
-}
+  }
 
-.image-placeholder {
+  .image-placeholder {
     width: 100%;
     height: 250px;
     background: #f0f0f0;
@@ -119,29 +123,30 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
     justify-content: center;
     align-items: center;
     flex-direction: column;
-}
+  }
 
-.gallery-caption {
+  .gallery-caption {
     padding: 10px 15px;
-}
+  }
 
-.gallery-title {
+  .gallery-title {
     font-size: 16px;
     font-weight: bold;
     margin: 8px 0 5px;
-}
+  }
 
-.gallery-description {
+  .gallery-description {
     font-size: 14px;
     color: #555;
     margin-bottom: 10px;
-}
+  }
 
-.gallery-actions {
+  .gallery-actions {
     margin-bottom: 15px;
-}
+  }
 
-.btn-edit, .btn-delete {
+  .btn-edit,
+  .btn-delete {
     background: #007bff;
     border: none;
     padding: 8px 12px;
@@ -151,33 +156,35 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
     border-radius: 5px;
     cursor: pointer;
     transition: 0.3s;
-}
+  }
 
-.btn-delete {
+  .btn-delete {
     background: #dc3545;
-}
+  }
 
-.btn-edit:hover, .btn-delete:hover {
+  .btn-edit:hover,
+  .btn-delete:hover {
     opacity: 0.8;
-}
+  }
 
-/* Responsive */
-@media (max-width: 768px) {
+  /* Responsive */
+  @media (max-width: 768px) {
     .gallery-grid {
-        grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, 1fr);
     }
-}
+  }
 
-@media (max-width: 480px) {
+  @media (max-width: 480px) {
     .gallery-grid {
-        grid-template-columns: 1fr;
+      grid-template-columns: 1fr;
     }
-}
+  }
 
   .menu-search {
     position: relative;
-}
-.search-box {
+  }
+
+  .search-box {
     display: none;
     position: absolute;
     right: 0;
@@ -186,414 +193,230 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
     padding: 10px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
     z-index: 1000;
-}
-.search-box.active {
+  }
+
+  .search-box.active {
     display: block;
-}
-.search-btn {
+  }
+
+  .search-btn {
     cursor: pointer;
-}
+  }
 </style>
 
 <!-- JavaScript -->
 <script>
-document.querySelector('.search-btn').addEventListener('click', function() {
+  document.querySelector('.search-btn').addEventListener('click', function () {
     document.querySelector('.search-box').classList.toggle('active');
-});
+  });
 </script>
 
 <!-- Body BEGIN -->
+
 <body class="corporate">
-    <!-- BEGIN STYLE CUSTOMIZER -->
-    <div class="color-panel hidden-sm">
-      <div class="color-mode-icons icon-color"></div>
-      <div class="color-mode-icons icon-color-close"></div>
-      <div class="color-mode">
-        <p>THEME COLOR</p>
-        <ul class="inline">
-          <li class="color-red current color-default" data-style="red"></li>
-          <li class="color-blue" data-style="blue"></li>
-          <li class="color-green" data-style="green"></li>
-          <li class="color-orange" data-style="orange"></li>
-          <li class="color-gray" data-style="gray"></li>
-          <li class="color-turquoise" data-style="turquoise"></li>
-        </ul>
-      </div>
-    </div>
-    <!-- END BEGIN STYLE CUSTOMIZER --> 
-
-    <!-- BEGIN TOP BAR -->
-    <div class="pre-header">
-        <div class="container">
-            <div class="row">
-                <!-- BEGIN TOP BAR LEFT PART -->
-                <div class="col-md-6 col-sm-6 additional-shop-info">
-                    <ul class="list-unstyled list-inline">
-                        <li><i class="fa fa-phone"></i><span>+6282162118932</span></li>
-                        <li><i class="fa fa-envelope-o"></i><span>info@keenthemes.com</span></li>
-                    </ul>
-                </div>
-                <!-- END TOP BAR LEFT PART -->
-                <!-- BEGIN TOP BAR MENU -->
-                <div class="col-md-6 col-sm-6 additional-nav">
-                    <ul class="list-unstyled list-inline pull-right">
-                        <li><a href="page-login.html">Log In</a></li>
-                        <li><a href="page-reg-page.html">Registration</a></li>
-                    </ul>
-                </div>
-                <!-- END TOP BAR MENU -->
-            </div>
-        </div>        
-    </div>
-    <!-- END TOP BAR -->
-    <!-- BEGIN HEADER -->
-    <div class="header">
-      <div class="container">
-        <a href="javascript:void(0);" class="mobi-toggler"><i class="fa fa-bars"></i></a>
-        <!-- BEGIN NAVIGATION -->
-<div class="header-navigation-container">
-  <div class="header-navigation">
-    <ul class="nav-menu">
-      <!-- Logo ditempatkan sebelum menu "Home" -->
-      <li class="site-logo">
-        <a href="index.html">
-          <img src="assets/corporate/img/logos/LOGO HKBP.png" width="80" alt="Logo" class="logo-img">
-        </a>
-      </li>
-       
-        <!-- BEGIN NAVIGATION -->
-        <div class="header-navigation pull-right font-transform-inherit">
-          <ul>
-            <li class="dropdown">
-              <a href="index.php">Home</a>
-            </li>
-                
-              
-            <li class="dropdown">
-              <a class="dropdown-toggle" data-toggle="dropdown" data-target="#" href="javascript:;"> Beranda </a>
-              <ul class="dropdown-menu">
-                <li><a href="Visi&misi.html">Visi & Misi</a></li>
-                <li><a href="sejarah gereja.html">Sejarah gereja</a></li>
-                <li><a href="program pelayanan.php">Program Pelayanan</a></li>
-                <li><a href="Galeri.php">Galeri</a></li>
-              </ul>
-            </li>
-
-            <li class="dropdown"><a href="jemaat.php">Jemaat</a></li>
-
-            <li class="dropdown"><a href="Warta Jemaat.php">Warta Jemaat</a></li>
-            <li class="dropdown"><a href="Struktur Gereja.php">Struktur Gereja</a></li>
-              
-      
-            <li class="dropdown dropdown-megamenu">
-              <a class="dropdown-toggle" data-toggle="dropdown" data-target="#" href="javascript:;"> Kegiatan Gereja </a>
-              <ul class="dropdown-menu">
-                <li><a href="Koor.php">Koor</a></li>
-                <li><a href="Event.php">Event</a></li>
-                <li><a href="Remaja Naposo.php">Remaja Naposo</a></li>
-              </ul>
-            </li>
-            <li class="dropdown"><a href="Peta.html">Peta/Maps</a></li>
-      
-            <!-- BEGIN TOP SEARCH -->
-            <li class="menu-search">
-              <span class="sep"></span>
-              <i class="fa fa-search search-btn"></i>
-              <div class="search-box">
-                  <form action="search-results.html" method="GET">
-                      <div class="input-group">
-                          <input type="text" name="q" placeholder="Search..." class="form-control" required>
-                          <span class="input-group-btn">
-                              <button class="btn btn-primary" type="submit">Search</button>
-                          </span>
-                      </div>
-                  </form>
-              </div>
-          </li>
-            <!-- END TOP SEARCH -->
-          </ul>
-        </div>
-      </div>
-      <!-- END NAVIGATION -->
-      </div>
-    </div>
+  <?php include "templates/navigation.php"; ?>
     <!-- Header END -->
-     <!-- BEGIN SLIDER -->
+    <!-- BEGIN SLIDER -->
     <div class="page-slider margin-bottom-40">
       <div id="carousel-example-generic" class="carousel slide carousel-slider">
-          <!-- Indicators -->
-          <ol class="carousel-indicators carousel-indicators-frontend">
-              <li data-target="#carousel-example-generic" data-slide-to="0" class="active"></li>
-              <li data-target="#carousel-example-generic" data-slide-to="1"></li>
-              <li data-target="#carousel-example-generic" data-slide-to="2"></li>
-          </ol>
+        <!-- Indicators -->
+        <ol class="carousel-indicators carousel-indicators-frontend">
+          <li data-target="#carousel-example-generic" data-slide-to="0" class="active"></li>
+          <li data-target="#carousel-example-generic" data-slide-to="1"></li>
+          <li data-target="#carousel-example-generic" data-slide-to="2"></li>
+        </ol>
 
-          <!-- Wrapper for slides -->
-          <div class="carousel-inner" role="listbox">
-              <!-- First slide -->
-              <div class="item carousel-item-eight active">
-                  <div class="container">
-                      <div class="carousel-position-six text-uppercase text-center">
-                          <h2 class="margin-bottom-20 animate-delay carousel-title-v5" data-animation="animated fadeInDown">
-                              HKBP TIBERIAS <br/>
-                              <span class="carousel-title-normal">LUMBAN BUL-BUL</span>
-                          </h2>
-                          <p class="carousel-subtitle-v5 border-top-bottom margin-bottom-30" data-animation="animated fadeInDown">"SEGALA KEMULIAAN HANYA BAGI ALLAH" </p>
-                      </div>
-                  </div>
+        <!-- Wrapper for slides -->
+        <div class="carousel-inner" role="listbox">
+          <!-- First slide -->
+          <div class="item carousel-item-eight active">
+            <div class="container">
+              <div class="carousel-position-six text-uppercase text-center">
+                <h2 class="margin-bottom-20 animate-delay carousel-title-v5" data-animation="animated fadeInDown">
+                  HKBP TIBERIAS <br />
+                  <span class="carousel-title-normal">LUMBAN BUL-BUL</span>
+                </h2>
+                <p class="carousel-subtitle-v5 border-top-bottom margin-bottom-30" data-animation="animated fadeInDown">
+                  "SEGALA KEMULIAAN HANYA BAGI ALLAH" </p>
               </div>
-              
-              <!-- Second slide -->
-              <div class="item carousel-item-nine">
-                  <div class="container">
-                      <div class="carousel-position-six text-center">
-                           <h2 class="margin-bottom-20 animate-delay carousel-title-v5" data-animation="animated fadeInDown">
-                              HKBP TIBERIAS <br/>
-                              <span class="carousel-title-normal">LUMBAN BUL-BUL</span>
-                          </h2>
-                          <p class="carousel-subtitle-v5 border-top-bottom margin-bottom-30" data-animation="animated fadeInDown">"SEGALA KEMULIAAN HANYA BAGI ALLAH" </p>
-                      </div>
-                  </div>
-              </div>
-
-              <!-- Third slide -->
-              <div class="item carousel-item-ten">
-                  <div class="container">
-                      <div class="carousel-position-six text-center">
-                        <h2 class="margin-bottom-20 animate-delay carousel-title-v5" data-animation="animated fadeInDown">
-                          HKBP TIBERIAS <br/>
-                          <span class="carousel-title-normal">LUMBAN BUL-BUL</span>
-                      </h2>
-                      <p class="carousel-subtitle-v5 border-top-bottom margin-bottom-30" data-animation="animated fadeInDown">"SEGALA KEMULIAAN HANYA BAGI ALLAH" </p>
-                      </div>
-                  </div>
-              </div>
+            </div>
           </div>
-          <a class="left carousel-control carousel-control-shop carousel-control-frontend" href="#carousel-example-generic" role="button" data-slide="prev">
-            <i class="fa fa-angle-left" aria-hidden="true"></i>
+
+          <!-- Second slide -->
+          <div class="item carousel-item-nine">
+            <div class="container">
+              <div class="carousel-position-six text-center">
+                <h2 class="margin-bottom-20 animate-delay carousel-title-v5" data-animation="animated fadeInDown">
+                  HKBP TIBERIAS <br />
+                  <span class="carousel-title-normal">LUMBAN BUL-BUL</span>
+                </h2>
+                <p class="carousel-subtitle-v5 border-top-bottom margin-bottom-30" data-animation="animated fadeInDown">
+                  "SEGALA KEMULIAAN HANYA BAGI ALLAH" </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Third slide -->
+          <div class="item carousel-item-ten">
+            <div class="container">
+              <div class="carousel-position-six text-center">
+                <h2 class="margin-bottom-20 animate-delay carousel-title-v5" data-animation="animated fadeInDown">
+                  HKBP TIBERIAS <br />
+                  <span class="carousel-title-normal">LUMBAN BUL-BUL</span>
+                </h2>
+                <p class="carousel-subtitle-v5 border-top-bottom margin-bottom-30" data-animation="animated fadeInDown">
+                  "SEGALA KEMULIAAN HANYA BAGI ALLAH" </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <a class="left carousel-control carousel-control-shop carousel-control-frontend"
+          href="#carousel-example-generic" role="button" data-slide="prev">
+          <i class="fa fa-angle-left" aria-hidden="true"></i>
         </a>
-        <a class="right carousel-control carousel-control-shop carousel-control-frontend" href="#carousel-example-generic" role="button" data-slide="next">
-            <i class="fa fa-angle-right" aria-hidden="true"></i>
+        <a class="right carousel-control carousel-control-shop carousel-control-frontend"
+          href="#carousel-example-generic" role="button" data-slide="next">
+          <i class="fa fa-angle-right" aria-hidden="true"></i>
         </a>
+      </div>
     </div>
-</div>
 
     <!-- isi -->
 
     <div class="container mt-4">
-      <h2 class="text-primary"><center><b>Jadwal Koor</b></center></h2>
+      <h2 class="text-primary">
+        <center><b>Jadwal Koor</b></center>
+      </h2>
       <div class="table-responsive">
-          <table class="table table-bordered table-striped">
-              <thead class="table-warning">
-                  <tr>
-                    <th class="text-center">Nama Koor</th>
-                    <th class="text-center">Tempat</th>
-                    <th class="text-center">Waktu Latihan</th>
-                  </tr>
-              </thead>
-              <tbody>
-                            <?php
-                            mysqli_data_seek($result, 0);
-                            while ($row = mysqli_fetch_assoc($result)) {
-                                echo "<tr>";
-                                echo "<td>" . htmlspecialchars($row['nama']) . "</td>";
-                                echo "<td>" . htmlspecialchars($row['tempat']) . "</td>";
-                                echo "<td>" . htmlspecialchars($row['waktu_latihan']) . "</td>";
-                                echo "</tr>";
-                            }
-                            ?>
-                        </tbody>
-                    </table>
-            </div>
-          </div>
- 
-          <?php
-          include "php/koneksi.php";
+        <table class="table table-bordered table-striped">
+          <thead class="table-warning">
+            <tr>
+              <th class="text-center">Nama Koor</th>
+              <th class="text-center">Tempat</th>
+              <th class="text-center">Waktu Latihan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php
+            mysqli_data_seek($result, 0);
+            while ($row = mysqli_fetch_assoc($result)) {
+              echo "<tr>";
+              echo "<td>" . htmlspecialchars($row['nama']) . "</td>";
+              echo "<td>" . htmlspecialchars($row['tempat']) . "</td>";
+              echo "<td>" . htmlspecialchars($row['waktu_latihan']) . "</td>";
+              echo "</tr>";
+            }
+            ?>
+          </tbody>
+        </table>
+      </div>
+    </div>
 
-// Proses hapus data jika action = delete dan id tersedia
-if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['id'])) {
-  $id = (int)$_GET['id'];
+    <?php
+    include "php/koneksi.php";
 
-  // Cek apakah ID valid
-  if ($id > 0) {
-      // Ambil nama file gambar sebelum hapus dari database
-      $query = "SELECT gambar FROM acara_koor WHERE id = $id";
-      $img_result = mysqli_query($conn, $query);
+    // Proses hapus data jika action = delete dan id tersedia
+    if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['id'])) {
+      $id = (int) $_GET['id'];
 
-      if ($img_data = mysqli_fetch_assoc($img_result)) {
+      // Cek apakah ID valid
+      if ($id > 0) {
+        // Ambil nama file gambar sebelum hapus dari database
+        $query = "SELECT gambar FROM acara_koor WHERE id = $id";
+        $img_result = mysqli_query($conn, $query);
+
+        if ($img_data = mysqli_fetch_assoc($img_result)) {
           $stmt = $conn->prepare("DELETE FROM acara_koor WHERE id = ?");
           $stmt->bind_param("i", $id);
 
           if ($stmt->execute()) {
-              // Hapus file gambar dari folder uploads
-              if (!empty($img_data['gambar']) && file_exists("php/uploads/acara_koor" . $img_data['gambar'])) {
-                  unlink("php/uploads/acara_koor" . $img_data['gambar']);
-              }
-              header("Location: acara_koor.php?status=success&message=" . urlencode("Acara Koor berhasil dihapus"));
-              exit;
+            // Hapus file gambar dari folder uploads
+            if (!empty($img_data['gambar']) && file_exists("php/uploads/acara_koor" . $img_data['gambar'])) {
+              unlink("php/uploads/acara_koor" . $img_data['gambar']);
+            }
+            header("Location: acara_koor.php?status=success&message=" . urlencode("Acara Koor berhasil dihapus"));
+            exit;
           } else {
-              die("Gagal menghapus data: " . $stmt->error);
+            die("Gagal menghapus data: " . $stmt->error);
           }
-      } else {
+        } else {
           header("Location: acara_koor.php?status=error&message=" . urlencode("Data tidak ditemukan"));
           exit;
+        }
+      } else {
+        header("Location: acara_koor.php?status=error&message=" . urlencode("ID tidak valid"));
+        exit;
       }
-  } else {
-      header("Location: acara_koor.php?status=error&message=" . urlencode("ID tidak valid"));
-      exit;
-  }
-}
+    }
 
-// Ambil semua data event acara koor
-$result = mysqli_query($conn, "SELECT * FROM acara_koor ORDER BY id DESC");
+    // Ambil semua data event acara koor
+    $result = mysqli_query($conn, "SELECT * FROM acara_koor ORDER BY id DESC");
 
-// Cek halaman aktif
-$current_page = basename($_SERVER['PHP_SELF']);
-?>
-          <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+    // Cek halaman aktif
+    $current_page = basename($_SERVER['PHP_SELF']);
+    ?>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
     <div class="container">
-      <h2 class="text-primary"><center><strong>Dokumentasi Setiap Acara Koor </strong></center></h2>
+      <h2 class="text-primary">
+        <center><strong>Dokumentasi Setiap Acara Koor </strong></center>
+      </h2>
       <div class="gallery-grid">
-                    <?php if (mysqli_num_rows($result) > 0): ?>
-                        <?php while ($row = mysqli_fetch_assoc($result)): ?>
-                            <div class="gallery-card">
-                                <?php
-                                $imagePath = "php/uploads/acara_koor" . htmlspecialchars($row['gambar']);
-                                if (!empty($row['gambar']) && file_exists($imagePath)) {
-                                    echo '<img src="'.$imagePath.'" alt="'.htmlspecialchars($row['nama']).'" class="gallery-image">';
-                                } else {
-                                    echo '<div class="image-placeholder">
+        <?php if (mysqli_num_rows($result) > 0): ?>
+          <?php while ($row = mysqli_fetch_assoc($result)): ?>
+            <div class="gallery-card">
+              <?php
+              $imagePath = "php/uploads/acara_koor" . htmlspecialchars($row['gambar']);
+              if (!empty($row['gambar']) && file_exists($imagePath)) {
+                echo '<img src="' . $imagePath . '" alt="' . htmlspecialchars($row['nama']) . '" class="gallery-image">';
+              } else {
+                echo '<div class="image-placeholder">
                                         <i class="fas fa-image fa-3x"></i>
                                         <p>Gambar tidak ditemukan</p>
                                     </div>';
-                                }
-                                ?>
-                                <div class="gallery-caption">
-                                    <h3 class="gallery-title"><?php echo htmlspecialchars($row['nama']); ?></h3>
-                                </div> 
-                            </div>
-                        <?php endwhile; ?>
-                    <?php else: ?>
-                        <p>Belum ada galeri ditambahkan.</p>
-                    <?php endif; ?>
-                </div>
+              }
+              ?>
+              <div class="gallery-caption">
+                <h3 class="gallery-title"><?php echo htmlspecialchars($row['nama']); ?></h3>
+              </div>
             </div>
-        </div>
-    </div>
-    <div style="padding-bottom: 20px;" style="margin-bottom: 20px;"></div>
-    
-
-
-<!-- BEGIN PRE-FOOTER -->
-<div class="pre-footer">
-  <div class="container">
-    <div class="row">
-      <!-- BEGIN BOTTOM ABOUT BLOCK -->
-      <div class="col-md-4 col-sm-6 pre-footer-col">
-        <h2>Alamat</h2>
-        <p>Jl. Ujung 22351, Jl. D.I Panjaitan, Lumban Bulbul, Kec. Balige, Toba, Sumatera Utara 22312</p>
-
-        <div class="photo-stream">
-          <h2>Album Foto</h2>
-          <ul class="list-unstyled">
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.10.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.11.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.12.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.13.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.14.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.15.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.16.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.6.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.7.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.3.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.4.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.5.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.1.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.2.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.8.jpg"></a></li>
-          </ul>                    
-        </div>
+          <?php endwhile; ?>
+        <?php else: ?>
+          <p>Belum ada galeri ditambahkan.</p>
+        <?php endif; ?>
       </div>
-      <!-- END BOTTOM ABOUT BLOCK -->
-
-      <!-- BEGIN BOTTOM CONTACTS -->
-      <div class="col-md-4 col-sm-6 pre-footer-col">
-        <h2>Our Contacts</h2>
-        <address class="margin-bottom-40">
-          Pdt Hasannudin
-          (081361589112)<br>
-          St. H Siahaan
-        (082162118932)<br>
-        St. F Simangunsong
-        (082161746898)<br>
-      </div>
-      <!-- END BOTTOM CONTACTS -->
-
-      <!-- BEGIN TWITTER BLOCK --> 
-      <div class="col-md-4">
-        <div>
-          <img alt="Gambar HKBP Tiberias Lumban Bulbul" src="assets/corporate/img/logos/LOGO HKBP.png" style="width: 330px; height: 330px;">
-        </div>
-      <!-- END TWITTER BLOCK -->
     </div>
   </div>
-</div>
-<!-- END PRE-FOOTER -->
-
-<!-- BEGIN FOOTER -->
-<div class="footer">
-  <div class="container">
-    <div class="row">
-      <!-- BEGIN COPYRIGHT -->
-      <div class="col-md-4 col-sm-4 padding-top-10">
-        2015 © Keenthemes. ALL Rights Reserved. <a href="javascript:;">Privacy Policy</a> | <a href="javascript:;">Terms of Service</a>
-      </div>
-      <!-- END COPYRIGHT -->
-      <!-- BEGIN PAYMENTS -->
-      <div class="col-md-4 col-sm-4">
-        <ul class="social-footer list-unstyled list-inline pull-right">
-          <li><a href="javascript:;"><i class="fa fa-facebook"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-google-plus"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-dribbble"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-linkedin"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-twitter"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-skype"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-github"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-youtube"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-dropbox"></i></a></li>
-        </ul>  
-      </div>
-      <!-- END PAYMENTS -->
-      <!-- BEGIN POWERED -->
-     
-      <!-- END POWERED -->
-    </div>
   </div>
-</div>
-<!-- END FOOTER -->
+  <div style="padding-bottom: 20px;" style="margin-bottom: 20px;"></div>
 
-<!-- Load javascripts at bottom, this will reduce page load time -->
-<!-- BEGIN CORE PLUGINS (REQUIRED FOR ALL PAGES) -->
-<!--[if lt IE 9]>
+
+
+  <!-- BEGIN PRE-FOOTER -->
+  <?php include "templates/footer.php"; ?>    <!-- END FOOTER -->
+
+    <!-- Load javascripts at bottom, this will reduce page load time -->
+    <!-- BEGIN CORE PLUGINS (REQUIRED FOR ALL PAGES) -->
+    <!--[if lt IE 9]>
 <script src="assets/plugins/respond.min.js"></script>
-<![endif]--> 
-<script src="assets/plugins/jquery.min.js" type="text/javascript"></script>
-<script src="assets/plugins/jquery-migrate.min.js" type="text/javascript"></script>
-<script src="assets/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>      
-<script src="assets/corporate/scripts/back-to-top.js" type="text/javascript"></script>
-<!-- END CORE PLUGINS -->
+<![endif]-->
+    <script src="assets/plugins/jquery.min.js" type="text/javascript"></script>
+    <script src="assets/plugins/jquery-migrate.min.js" type="text/javascript"></script>
+    <script src="assets/plugins/bootstrap/js/bootstrap.min.js" type="text/javascript"></script>
+    <script src="assets/corporate/scripts/back-to-top.js" type="text/javascript"></script>
+    <!-- END CORE PLUGINS -->
 
-<!-- BEGIN PAGE LEVEL JAVASCRIPTS (REQUIRED ONLY FOR CURRENT PAGE) -->
-<script src="assets/plugins/fancybox/source/jquery.fancybox.pack.js" type="text/javascript"></script><!-- pop up -->
+    <!-- BEGIN PAGE LEVEL JAVASCRIPTS (REQUIRED ONLY FOR CURRENT PAGE) -->
+    <script src="assets/plugins/fancybox/source/jquery.fancybox.pack.js" type="text/javascript"></script><!-- pop up -->
 
-<script src="assets/corporate/scripts/layout.js" type="text/javascript"></script>
-<script type="text/javascript">
-    jQuery(document).ready(function() {
-        Layout.init();    
+    <script src="assets/corporate/scripts/layout.js" type="text/javascript"></script>
+    <script type="text/javascript">
+      jQuery(document).ready(function () {
+        Layout.init();
         Layout.initTwitter();
-    });
-</script>
-<!-- END PAGE LEVEL JAVASCRIPTS -->
+      });
+    </script>
+    <!-- END PAGE LEVEL JAVASCRIPTS -->
 </body>
 <!-- END BODY -->
+
 </html>

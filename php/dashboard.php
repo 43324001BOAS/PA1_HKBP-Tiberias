@@ -23,6 +23,24 @@ $user_id = $_SESSION['user_id'];
 $query = "SELECT username FROM users WHERE id = $user_id";
 $result = mysqli_query($conn, $query);
 $user = mysqli_fetch_assoc($result);
+
+// Menghitung total jemaat
+$total_jemaat_query = "SELECT COUNT(*) AS total FROM jemaat";
+$total_jemaat_result = mysqli_query($conn, $total_jemaat_query);
+$total_jemaat_data = mysqli_fetch_assoc($total_jemaat_result);
+$total_jemaat = $total_jemaat_data['total'];
+
+// Menghitung total ayat harian
+$total_ayat_query = "SELECT COUNT(*) AS total FROM ayat_harian";
+$total_ayat_result = mysqli_query($conn, $total_ayat_query);
+$total_ayat_data = mysqli_fetch_assoc($total_ayat_result);
+$total_ayat = $total_ayat_data['total'];
+
+// Menghitung total program pelayanan
+$total_pelayanan_query = "SELECT COUNT(*) AS total FROM program_pelayanan";
+$total_pelayanan_result = mysqli_query($conn, $total_pelayanan_query);
+$total_pelayanan_data = mysqli_fetch_assoc($total_pelayanan_result);
+$total_pelayanan = $total_pelayanan_data['total'];
 ?>
 
 
@@ -327,21 +345,6 @@ $user = mysqli_fetch_assoc($result);
                     <span>Remaja Naposo</span>
                 </a>
             </div>
-    
-            <div class="nav-item">
-                <a href="peta.php" class="nav-link">
-                    <i class="fas fa-solid fa-location-dot nav-icon"></i>
-                    <span>peta/maps</span>
-                </a>
-            </div>
-            
-            
-            <div class="nav-item">
-                <a href="pengaturan.php" class="nav-link">
-                    <i class="fas fa-cog nav-icon"></i>
-                    <span>Pengaturan</span>
-                </a>
-            </div>
             
             <div class="nav-item">
                 <a href="logout.php" class="nav-link">
@@ -365,7 +368,7 @@ $user = mysqli_fetch_assoc($result);
                     <i class="fas fa-users"></i>
                 </div>
                 <div class="stat-info">
-                    <h3>250</h3>
+                    <h3><?= $total_jemaat; ?></h3>
                     <p>Total Jemaat</p>
                 </div>
             </div>
@@ -375,17 +378,17 @@ $user = mysqli_fetch_assoc($result);
                     <i class="fas fa-calendar-check"></i>
                 </div>
                 <div class="stat-info">
-                    <h3>12</h3>
+                    <h3><?= $total_pelayanan?></h3>
                     <p>Kegiatan Minggu ini</p>
                 </div>
             </div>
-            
+                
             <div class="stat-card">
                 <div class="stat-icon red">
                     <i class="fas fa-bible"></i>
                 </div>
                 <div class="stat-info">
-                    <h3>365</h3>
+                    <h3><?= $total_ayat; ?></h3>
                     <p>Ayat Harian</p>
                 </div>
             </div>

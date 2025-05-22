@@ -11,9 +11,6 @@ if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['id']))
     $query = "SELECT gambar FROM ayat_harian WHERE id = $id";
     $res = mysqli_query($conn, $query);
     $row = mysqli_fetch_assoc($res);
-    if ($row && file_exists($row['gambar'])) {
-        unlink($row['gambar']);
-    }
 
     $stmt = $conn->prepare("DELETE FROM ayat_harian WHERE id = ?");
     $stmt->bind_param("i", $id);
@@ -99,6 +96,37 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <link href="assets/corporate/css/custom.css" rel="stylesheet">
   <!-- Theme styles END -->
   <style>
+    .table-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            font-size: 18px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #2c7be5;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
      .container1   {
             display: flex;
             border-bottom: 2px solid #ccc;
@@ -384,7 +412,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
         <ul>
           <li><a href="index.php">Home</a></li>
           <li class="dropdown">
-            <a href="javascript:;">Beranda</a>
+            <a href="javascript:;">Tentang</a>
             <ul class="dropdown-menu">
               <li><a href="Visi&misi.html">Visi & Misi</a></li>
               <li><a href="sejarah gereja.html">Sejarah gereja</a></li>
@@ -431,7 +459,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
 
             <!-- Daftar Ayat Harian -->
             <div class="main-content" style="margin-top: 1.5rem;">
-                <h2 class="section-title">Daftar Ayat Harian</h2>
+                <h2 class="section-title" style="font-weight:bold;">Daftar Ayat Harian</h2>
 
 
 <div class="table-container">
@@ -441,9 +469,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
                                 <th>No</th>
                                 <th>Tanggal</th>
                                 <th>Referensi</th>
-                                <th>Gambar</th>
                                 <th>Ayat</th>
-                                <th>Ditambahkan Oleh</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -454,16 +480,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
                                         <td><?php echo $no++; ?></td>
                                         <td><?php echo date('d M Y', strtotime($row['tanggal_dibuat'])); ?></td>
                                         <td><?php echo htmlspecialchars($row['referensi']); ?></td>
-                                        <td>
-                                        <?php if (!empty($row['gambar']) && file_exists('php/uploads/ayat/' . $row['gambar'])): ?>
-                                            <img src="<?php echo 'php/uploads/ayat/' . htmlspecialchars($row['gambar']); ?>" alt="Gambar Ayat" style="width: 100px; height: auto;">
-                                        <?php else: ?>
-                                            <span>Tidak ada gambar</span>
-                                        <?php endif; ?>
-                                        
-                                        </td>
                                         <td><?php echo htmlspecialchars($row['ayat']); ?></td>
-                                        <td><?php echo htmlspecialchars($row['admin_name']); ?></td>
                                         
                                     </tr>
                                 <?php endwhile; ?>

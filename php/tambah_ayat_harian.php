@@ -11,13 +11,12 @@ $user_id = $_SESSION['user_id'] ?? 0;
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $ayat = mysqli_real_escape_string($conn, $_POST['ayat']);
     $referensi = mysqli_real_escape_string($conn, $_POST['referensi']);
-    $gambar = mysqli_real_escape_string($conn, $_POST['gambar']);
 
-    if (empty($ayat) || empty($referensi) || empty($gambar) ) {
+    if (empty($ayat) || empty($referensi) ) {
         $status = "error";
         $message = "Semua field harus diisi";
     } else {
-        $query = "INSERT INTO ayat_harian (user_id, referensi, ayat, gambar) VALUES ('$user_id', '$referensi', '$ayat', '$gambar')";
+        $query = "INSERT INTO ayat_harian (user_id, referensi, ayat) VALUES ('$user_id', '$referensi', '$ayat')";
         
         if (mysqli_query($conn, $query)) {
             header("Location: ayat_harian_admin.php?status=success&message=" . urlencode("Ayat harian berhasil ditambahkan"));
@@ -208,17 +207,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <input type="text" name="referensi" id="referensi" value="<?php echo isset($_POST['referensi']) ? htmlspecialchars($_POST['referensi']) : ''; ?>" required>
                 <div class="help-text">Contoh format: Ulangan 8:18</div>
             </div>
-
-            <div class="form-group">
-                <label for="gambar">Gambar Ayat:</label>
-                <input type="file" name="gambar" id="gambar" accept="image/*" required>
-                <div class="help-text">Format: JPG, JPEG, PNG (maks 5MB)</div>
-            </div>
             
             <div class="form-group">
                 <label for="ayat">Ayat:</label>
                 <textarea name="ayat" id="ayat" required><?php echo isset($_POST['ayat']) ? htmlspecialchars($_POST['ayat']) : ''; ?></textarea>
-                <div class="help-text">Masukkan Ayat Firman dengan Lengkap</div>
+                <div class="help-text">Masukkan ayat sesuai referensi dengan lengkap</div>
             </div>
             
             <div class="button-group">

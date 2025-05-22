@@ -64,102 +64,33 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <link
         href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
         rel="stylesheet">
+    <style>
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .pagination a {
+            margin: 0 5px;
+            padding: 8px 12px;
+            text-decoration: none;
+            background-color: #007bff;
+            color: white;
+            border-radius: 5px;
+        }
+        .pagination a.active {
+            background-color: #0056b3;
+            font-weight: bold;
+        }
+        .pagination a:hover {
+            background-color: #0056b3;
+        }
+    </style>
 </head>
 
 <body>
     <div class="wrapper">
-        <!-- Sidebar -->
-        <nav class="sidebar">
-            <div class="sidebar-header">
-                <i class="fas fa-church fa-2x"></i>
-                <h3>Admin Gereja</h3>
-            </div>
-            <ul class="sidebar-menu">
-                <li>
-                    <a href="dashboard.php" class="<?= ($current_page == 'dashboard.php') ? 'active' : '' ?>">
-                        <i class="fas fa-tachometer-alt"></i> Dashboard
-                    </a>
-                </li>
-                <li>
-                    <a href="ayat_harian_admin.php" class="<?= ($current_page == 'ayat_harian_admin.php') ? 'active' : '' ?>">
-                        <i class="fas fa-book-bible"></i> Ayat Harian
-                    </a>
-                </li>
-                <li>
-                    <a href="jadwal_ibadah.php" class="<?= ($current_page == 'jadwal_ibadah.php') ? 'active' : '' ?>">
-                        <i class="fas fa-calendar-alt"></i> Jadwal Ibadah
-                    </a>
-                </li>
-                <li>
-                    <a href="program_pelayanan.php" class="<?= ($current_page == 'program_pelayanan.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder "></i> Program Pelayanan
-                    </a>
-                </li>
-                <li>
-                    <a href="galeri.php" class="<?= ($current_page == 'galeri.php') ? 'active' : '' ?>">
-                    <i class="fas  fa-light fa-file "></i>Galeri
-                    </a>
-                </li>
-                <li>
-                    <a href="jemaat.php" class="<?= ($current_page == 'jemaat.php') ? 'active' : '' ?>">
-                    <i class="fas fa-users"></i>Jemaat
-                    </a>
-                </li>
-                <li>
-                    <a href="warta_jemaat.php" class="<?= ($current_page == 'warta_jemaat.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-address-book"></i>Warta Jemaat
-                    </a>
-                </li>
-                <li>
-                    <a href="struktur_gereja.php" class="<?= ($current_page == 'struktur_gereja.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-landmark"></i>Struktur Gereja
-                    </a>
-                </li>
-                
-                <li>
-                    <a href="kategori_struktur_gereja.php" class="<?= ($current_page == 'kategori_struktur_gereja.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-landmark"></i>kategori struktur gereja
-                    </a>
-                </li>
-                <li>
-                    <a href="koor.php" class="<?= ($current_page == 'koor.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Koor
-                    </a>
-                </li>
-                <li>
-                    <a href="acara_koor.php" class="<?= ($current_page == 'acara_koor.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Acara Koor
-                    </a>
-                </li>
-                <li>
-                    <a href="event_galeri.php" class="<?= ($current_page == 'event_galeri.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Event Galeri
-                    </a>
-                </li>
-                <li>
-                    <a href="remaja_naposo.php" class="<?= ($current_page == 'remaja_naposo.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Remaja Naposo
-                    </a>
-                </li>
-                <li>
-                    <a href="peta.php" class="<?= ($current_page == 'peta.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-location-dot"></i>peta/maps
-                    </a>
-                </li>
-                <li>
-                    <a href="pengaturan.php" class="<?= ($current_page == 'pengaturan.php') ? 'active' : '' ?>">
-                        <i class="fas fa-cog"></i> Pengaturan
-                    </a>
-                </li>
-                <li>
-                    <a href="logout.php">
-                        <i class="fas fa-sign-out-alt"></i> Keluar
-                    </a>
-                </li>
-            </ul>
-
-        </nav>
-        <!-- Content Area -->
+        <?php include "../templates/sidebar.php"; ?>
         <div class="content">
             <div class="content-header">
                 <h1>Kelola Program Pelayanan</h1>
@@ -194,7 +125,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                         </thead>
                         <tbody>
                             <?php if (mysqli_num_rows($result) > 0): ?>
-                                <?php $no = 1; ?>
+                                <?php $no = $offset + 1; ?>
                                 <?php while ($row = mysqli_fetch_assoc($result)): ?>
                                     <tr>
                                         <td><?php echo $no++; ?></td>
@@ -223,6 +154,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Pagination -->
+                <?php include "../templates/pagination.php"; ?>
             </div>
         </div>
     </div>

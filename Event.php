@@ -66,14 +66,16 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <link rel="shortcut icon" href="favicon.ico">
 
   <!-- Fonts START -->
-  <link href="http://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|PT+Sans+Narrow|Source+Sans+Pro:200,300,400,600,700,900&amp;subset=all" rel="stylesheet" type="text/css">
+  <link
+    href="http://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|PT+Sans+Narrow|Source+Sans+Pro:200,300,400,600,700,900&amp;subset=all"
+    rel="stylesheet" type="text/css">
   <!-- Fonts END -->
 
-  <!-- Global styles START -->          
+  <!-- Global styles START -->
   <link href="assets/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet">
   <link href="assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Global styles END --> 
-   
+  <!-- Global styles END -->
+
   <!-- Page level plugin styles START -->
   <link href="assets/pages/css/animate.css" rel="stylesheet">
   <link href="assets/plugins/fancybox/source/jquery.fancybox.css" rel="stylesheet">
@@ -87,8 +89,6 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <link href="assets/corporate/css/style-responsive.css" rel="stylesheet">
   <link href="assets/corporate/css/themes/red.css" rel="stylesheet" id="style-color">
   <link href="assets/corporate/css/custom.css" rel="stylesheet">
-  <!-- Theme styles END -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
      .gallery-grid {
     display: grid;
@@ -179,39 +179,8 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
 }
 
 
-      .header-navigation-container {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-}
-
 .site-logo {
   flex-shrink: 0;
-}
-
-.header-navigation ul {
-  display: flex;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  gap: 20px;
-}
-
-.header-navigation li {
-  position: relative;
-}
-
-.header-navigation li a {
-  display: block;
-  padding: 10px 0;
-  color: #333;
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.3s;
-}
-
-.header-navigation li a:hover {
-  color: #0066cc;
 }
 
 /* Dropdown styling */
@@ -256,15 +225,6 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   cursor: pointer;
 }
 
-.header-navigation li a {
-  border-bottom: 2px solid transparent;
-  transition: all 0.3s;
-}
-
-.header-navigation li a:hover,
-.header-navigation li a.active {
-  border-bottom-color: #0066cc;
-}
 </style>
 
 <!-- JavaScript -->
@@ -280,85 +240,7 @@ document.querySelector('.search-btn').addEventListener('click', function() {
 <!-- Body BEGIN -->
 <body class="corporate">
 
-    <!-- END BEGIN STYLE CUSTOMIZER --> 
-
-    <!-- BEGIN TOP BAR -->
-    <div class="pre-header">
-        <div class="container">
-            <div class="row">
-                <!-- BEGIN TOP BAR LEFT PART -->
-                <div class="col-md-6 col-sm-6 additional-shop-info">
-                    <ul class="list-unstyled list-inline">
-                        <li><i class="fa fa-phone"></i><span>+6282162118932</span></li>
-                        <li><i class="fa fa-envelope-o"></i><span>info@keenthemes.com</span></li>
-                    </ul>
-                </div>
-                <!-- END TOP BAR LEFT PART -->
-                <!-- BEGIN TOP BAR MENU -->
-                <div class="col-md-6 col-sm-6 additional-nav">
-                    <ul class="list-unstyled list-inline pull-right">
-                        <li><a href="page-login.html">Log In</a></li>
-                        <li><a href="page-reg-page.html">Registration</a></li>
-                    </ul>
-                </div>
-                <!-- END TOP BAR MENU -->
-            </div>
-        </div>        
-    </div>
-    <!-- END TOP BAR -->
-<!-- BEGIN HEADER -->
-<div class="header">
-  <div class="container">
-    <a href="javascript:void(0);" class="mobi-toggler"><i class="fa fa-bars"></i></a>
-    <!-- BEGIN NAVIGATION -->
-    <div class="header-navigation-container">
-      <div class="site-logo">
-        <a href="index.html">
-          <img src="assets/corporate/img/logos/LOGO HKBP.png" width="80" alt="Logo" class="logo-img">
-        </a>
-      </div>
-      <div class="header-navigation">
-        <ul>
-          <li><a href="index.php">Home</a></li>
-          <li class="dropdown">
-            <a href="javascript:;">Beranda</a>
-            <ul class="dropdown-menu">
-              <li><a href="Visi&misi.html">Visi & Misi</a></li>
-              <li><a href="sejarah gereja.html">Sejarah gereja</a></li>
-              <li><a href="program pelayanan.php">Program Pelayanan</a></li>
-              <li><a href="Galeri.php">Galeri</a></li>
-            </ul>
-          </li>
-          <li><a href="jemaat.php">Jemaat</a></li>
-          <li><a href="Warta Jemaat.php">Warta jemaat</a></li>
-          <li><a href="Struktur Gereja.php">Struktur gereja</a></li>
-          <li class="dropdown">
-            <a href="javascript:;">Kegiatan Gereja</a>
-            <ul class="dropdown-menu">
-              <li><a href="Koor.php">Koor</a></li>
-              <li><a href="Event.php">Event</a></li>
-              <li><a href="Remaja Naposo.php">Remaja Naposo</a></li>
-            </ul>
-          </li>
-          <li><a href="Peta.html">Peta/Maps</a></li>
-          <li class="menu-search">
-            <i class="fa fa-search search-btn"></i>
-            <div class="search-box">
-              <form>
-                <input type="text" placeholder="Search...">
-                <button type="submit"><i class="fa fa-search"></i></button>
-              </form>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </div>
-    <!-- END NAVIGATION -->
-  </div>
-</div>
-<!-- Header END -->
-    
-    <!-- Header END -->
+    <?php include "templates/navigation.php"; ?>
      <!-- BEGIN SLIDER -->
     <div class="page-slider margin-bottom-40">
       <div id="carousel-example-generic" class="carousel slide carousel-slider">
@@ -423,7 +305,7 @@ document.querySelector('.search-btn').addEventListener('click', function() {
     
 
     <div class="container mt-4">
-      <h1><center><strong>Event di HKBP Tiberias</strong></center></h1>
+      <h1 style="color: #007bff"><center><strong>Event di HKBP Tiberias</strong></center></h1>
       <div class="gallery-grid">
         <?php if (mysqli_num_rows($result) > 0): ?>
             <?php while ($row = mysqli_fetch_assoc($result)): ?>
@@ -460,92 +342,7 @@ document.querySelector('.search-btn').addEventListener('click', function() {
 
 
 <!-- BEGIN PRE-FOOTER -->
-<div class="pre-footer">
-  <div class="container">
-    <div class="row">
-      <!-- BEGIN BOTTOM ABOUT BLOCK -->
-      <div class="col-md-4 col-sm-6 pre-footer-col">
-        <h2>Alamat</h2>
-        <p>Jl. Ujung 22351, Jl. D.I Panjaitan, Lumban Bulbul, Kec. Balige, Toba, Sumatera Utara 22312</p>
-
-        <div class="photo-stream">
-          <h2>Album Foto</h2>
-          <ul class="list-unstyled">
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.10.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.11.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.12.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.13.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.14.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.15.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.16.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.6.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.7.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.3.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.4.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.5.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.1.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.2.jpg"></a></li>
-            <li><a href="javascript:;"><img alt="" src="assets/pages/img/frontend-slider/Kegiatan/Gambar 1.8.jpg"></a></li>
-          </ul>                    
-        </div>
-      </div>
-      <!-- END BOTTOM ABOUT BLOCK -->
-
-      <!-- BEGIN BOTTOM CONTACTS -->
-      <div class="col-md-4 col-sm-6 pre-footer-col">
-        <h2>Our Contacts</h2>
-        <address class="margin-bottom-40">
-          Pdt Hasannudin
-          (081361589112)<br>
-          St. H Siahaan
-        (082162118932)<br>
-        St. F Simangunsong
-        (082161746898)<br>
-      </div>
-      <!-- END BOTTOM CONTACTS -->
-
-      <!-- BEGIN TWITTER BLOCK --> 
-      <div class="col-md-4">
-        <div>
-          <img alt="Gambar HKBP Tiberias Lumban Bulbul" src="assets/corporate/img/logos/LOGO HKBP.png" style="width: 330px; height: 330px;">
-        </div>
-      <!-- END TWITTER BLOCK -->
-    </div>
-  </div>
-</div>
-<!-- END PRE-FOOTER -->
-
-<!-- BEGIN FOOTER -->
-<div class="footer">
-  <div class="container">
-    <div class="row">
-      <!-- BEGIN COPYRIGHT -->
-      <div class="col-md-4 col-sm-4 padding-top-10">
-        2015 © Keenthemes. ALL Rights Reserved. <a href="javascript:;">Privacy Policy</a> | <a href="javascript:;">Terms of Service</a>
-      </div>
-      <!-- END COPYRIGHT -->
-      <!-- BEGIN PAYMENTS -->
-      <div class="col-md-4 col-sm-4">
-        <ul class="social-footer list-unstyled list-inline pull-right">
-          <li><a href="javascript:;"><i class="fa fa-facebook"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-google-plus"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-dribbble"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-linkedin"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-twitter"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-skype"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-github"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-youtube"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-dropbox"></i></a></li>
-        </ul>  
-      </div>
-      <!-- END PAYMENTS -->
-      <!-- BEGIN POWERED -->
-     
-      <!-- END POWERED -->
-    </div>
-  </div>
-</div>
-<!-- END FOOTER -->
+<?php include "templates/footer.php"; ?><!-- END FOOTER -->
 
 <!-- Load javascripts at bottom, this will reduce page load time -->
 <!-- BEGIN CORE PLUGINS (REQUIRED FOR ALL PAGES) -->

@@ -12,7 +12,7 @@ $user_id = $_SESSION['user_id'];
 
 // Proses hapus data jika action = delete dan id tersedia
 if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['id'])) {
-    $id = (int)$_GET['id'];
+    $id = (int) $_GET['id'];
 
     // Cek apakah ID valid
     if ($id > 0) {
@@ -68,96 +68,7 @@ $result = mysqli_query($conn, $query);
 <body>
     <div class="wrapper">
         <!-- Sidebar -->
-        <nav class="sidebar">
-            <div class="sidebar-header">
-                <i class="fas fa-church fa-2x"></i>
-                <h3>Admin Gereja</h3>
-            </div>
-            <ul class="sidebar-menu">
-                <li>
-                    <a href="dashboard.php" class="<?= ($current_page == 'dashboard.php') ? 'active' : '' ?>">
-                        <i class="fas fa-tachometer-alt"></i> Dashboard
-                    </a>
-                </li>
-                <li>
-                    <a href="ayat_harian_admin.php" class="<?= ($current_page == 'ayat_harian_admin.php') ? 'active' : '' ?>">
-                        <i class="fas fa-book-bible"></i> Ayat Harian
-                    </a>
-                </li>
-                <li>
-                    <a href="jadwal_ibadah.php" class="<?= ($current_page == 'jadwal_ibadah.php') ? 'active' : '' ?>">
-                        <i class="fas fa-calendar-alt"></i> Jadwal Ibadah
-                    </a>
-                </li>
-                <li>
-                    <a href="program_pelayanan.php" class="<?= ($current_page == 'program_pelayanan.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder "></i> Program Pelayanan
-                    </a>
-                </li>
-                <li>
-                    <a href="galeri.php" class="<?= ($current_page == 'galeri.php') ? 'active' : '' ?>">
-                    <i class="fas  fa-light fa-file "></i>Galeri
-                    </a>
-                </li>
-                <li>
-                    <a href="jemaat.php" class="<?= ($current_page == 'jemaat.php') ? 'active' : '' ?>">
-                    <i class="fas fa-users"></i>Jemaat
-                    </a>
-                </li>
-                <li>
-                    <a href="warta_jemaat.php" class="<?= ($current_page == 'warta_jemaat.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-address-book"></i>Warta Jemaat
-                    </a>
-                </li>
-                <li>
-                    <a href="struktur_gereja.php" class="<?= ($current_page == 'struktur_gereja.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-landmark"></i>Struktur Gereja
-                    </a>
-                </li>
-                
-                <li>
-                    <a href="kategori_struktur_gereja.php" class="<?= ($current_page == 'kategori_struktur_gereja.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-landmark"></i>kategori struktur gereja
-                    </a>
-                </li>
-                <li>
-                    <a href="koor.php" class="<?= ($current_page == 'koor.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Koor
-                    </a>
-                </li>
-                <li>
-                    <a href="acara_koor.php" class="<?= ($current_page == 'acara_koor.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Acara Koor
-                    </a>
-                </li>
-                <li>
-                    <a href="event_galeri.php" class="<?= ($current_page == 'event_galeri.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Event Galeri
-                    </a>
-                </li>
-                <li>
-                    <a href="remaja_naposo.php" class="<?= ($current_page == 'remaja_naposo.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Remaja Naposo
-                    </a>
-                </li>
-                <li>
-                    <a href="peta.php" class="<?= ($current_page == 'peta.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-location-dot"></i>peta/maps
-                    </a>
-                </li>
-                <li>
-                    <a href="pengaturan.php" class="<?= ($current_page == 'pengaturan.php') ? 'active' : '' ?>">
-                        <i class="fas fa-cog"></i> Pengaturan
-                    </a>
-                </li>
-                <li>
-                    <a href="logout.php">
-                        <i class="fas fa-sign-out-alt"></i> Keluar
-                    </a>
-                </li>
-            </ul>
-
-        </nav>
+        <?php include "../templates/sidebar.php"; ?>
         <!-- Content Area -->
         <div class="content">
             <div class="content-header">
@@ -169,7 +80,7 @@ $result = mysqli_query($conn, $query);
 
             <div class="main-content">
                 <h2 class="section-title">Daftar Warta Jemaat</h2>
-                <a href="tambah_warta_jemaat.php" class="btn btn-primary">Tambah Warta Jemaat</a>
+                <a href="tambah_warta_jemaat.php" class="btn btn-primary">+Tambahkan Warta Jemaat</a>
                 <div class="table-container">
                     <table>
                         <thead>
@@ -184,24 +95,27 @@ $result = mysqli_query($conn, $query);
                         <tbody>
                             <?php if (mysqli_num_rows($result) > 0): ?>
                                 <?php $id = 1; ?>
-                                <?php while ($row = mysqli_fetch_assoc($result)) : ?>
+                                <?php while ($row = mysqli_fetch_assoc($result)): ?>
                                     <tr>
                                         <td><?= $id++; ?></td>
                                         <td><?= htmlspecialchars($row['judul']); ?></td>
                                         <td><?= htmlspecialchars($row['keterangan']); ?></td>
                                         <td>
                                             <?php if (!empty($row['file_pdf'])): ?>
-                                                <a href="uploads/warta_jemaat/<?= htmlspecialchars($row['file_pdf']); ?>" target="_blank">Lihat PDF</a>
+                                                <a href="uploads/warta_jemaat/<?= htmlspecialchars($row['file_pdf']); ?>"
+                                                    target="_blank">Lihat PDF</a>
                                             <?php else: ?>
                                                 Tidak ada
                                             <?php endif; ?>
                                         </td>
                                         <td>
                                             <div class="action-buttons">
-                                                <button class="btn btn-sm btn-view" onclick="window.location.href='edit_warta_jemaat.php?id=<?= $row['id']; ?>'">
+                                                <button class="btn btn-sm btn-view"
+                                                    onclick="window.location.href='edit_warta_jemaat.php?id=<?= $row['id']; ?>'">
                                                     <i class="fas fa-edit"></i>
                                                 </button>
-                                                <button class="btn btn-sm btn-delete" onclick="confirmDelete(<?= $row['id']; ?>)">
+                                                <button class="btn btn-sm btn-delete"
+                                                    onclick="confirmDelete(<?= $row['id']; ?>)">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                             </div>
@@ -209,7 +123,9 @@ $result = mysqli_query($conn, $query);
                                     </tr>
                                 <?php endwhile; ?>
                             <?php else: ?>
-                                <tr><td colspan="5">Tidak ada data warta jemaat.</td></tr>
+                                <tr>
+                                    <td colspan="5">Tidak ada data warta jemaat.</td>
+                                </tr>
                             <?php endif; ?>
                         </tbody>
                     </table>
@@ -219,11 +135,11 @@ $result = mysqli_query($conn, $query);
     </div>
 </body>
 <script>
-function confirmDelete(id) {
-    if (confirm("Apakah Anda yakin ingin menghapus data ini?")) {
-        window.location.href = "warta_jemaat.php?action=delete&id=" + id;
+    function confirmDelete(id) {
+        if (confirm("Apakah Anda yakin ingin menghapus data ini?")) {
+            window.location.href = "warta_jemaat.php?action=delete&id=" + id;
+        }
     }
-}
 </script>
 
 </html>

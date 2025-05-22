@@ -35,96 +35,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 <body>
     <div class="wrapper">
         <!-- Sidebar -->
-        <nav class="sidebar">
-            <div class="sidebar-header">
-                <i class="fas fa-church fa-2x"></i>
-                <h3>Admin Gereja</h3>
-            </div>
-            <ul class="sidebar-menu">
-                <li>
-                    <a href="dashboard.php" class="<?= ($current_page == 'dashboard.php') ? 'active' : '' ?>">
-                        <i class="fas fa-tachometer-alt"></i> Dashboard
-                    </a>
-                </li>
-                <li>
-                    <a href="ayat_harian_admin.php" class="<?= ($current_page == 'ayat_harian_admin.php') ? 'active' : '' ?>">
-                        <i class="fas fa-book-bible"></i> Ayat Harian
-                    </a>
-                </li>
-                <li>
-                    <a href="jadwal_ibadah.php" class="<?= ($current_page == 'jadwal_ibadah.php') ? 'active' : '' ?>">
-                        <i class="fas fa-calendar-alt"></i> Jadwal Ibadah
-                    </a>
-                </li>
-                <li>
-                    <a href="program_pelayanan.php" class="<?= ($current_page == 'program_pelayanan.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder "></i> Program Pelayanan
-                    </a>
-                </li>
-                <li>
-                    <a href="galeri.php" class="<?= ($current_page == 'galeri.php') ? 'active' : '' ?>">
-                    <i class="fas  fa-light fa-file "></i>Galeri
-                    </a>
-                </li>
-                <li>
-                    <a href="jemaat.php" class="<?= ($current_page == 'jemaat.php') ? 'active' : '' ?>">
-                    <i class="fas fa-users"></i>Jemaat
-                    </a>
-                </li>
-                <li>
-                    <a href="warta_jemaat.php" class="<?= ($current_page == 'warta_jemaat.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-address-book"></i>Warta Jemaat
-                    </a>
-                </li>
-                <li>
-                    <a href="struktur_gereja.php" class="<?= ($current_page == 'struktur_gereja.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-landmark"></i>Struktur Gereja
-                    </a>
-                </li>
-                
-                <li>
-                    <a href="kategori_struktur_gereja.php" class="<?= ($current_page == 'kategori_struktur_gereja.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-landmark"></i>kategori struktur gereja
-                    </a>
-                </li>
-                <li>
-                    <a href="koor.php" class="<?= ($current_page == 'koor.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Koor
-                    </a>
-                </li>
-                <li>
-                    <a href="acara_koor.php" class="<?= ($current_page == 'acara_koor.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Acara Koor
-                    </a>
-                </li>
-                <li>
-                    <a href="event_galeri.php" class="<?= ($current_page == 'event_galeri.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Event Galeri
-                    </a>
-                </li>
-                <li>
-                    <a href="remaja_naposo.php" class="<?= ($current_page == 'remaja_naposo.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-folder"></i>Remaja Naposo
-                    </a>
-                </li>
-                <li>
-                    <a href="peta.php" class="<?= ($current_page == 'peta.php') ? 'active' : '' ?>">
-                    <i class="fas fa-solid fa-location-dot"></i>peta/maps
-                    </a>
-                </li>
-                <li>
-                    <a href="pengaturan.php" class="<?= ($current_page == 'pengaturan.php') ? 'active' : '' ?>">
-                        <i class="fas fa-cog"></i> Pengaturan
-                    </a>
-                </li>
-                <li>
-                    <a href="logout.php">
-                        <i class="fas fa-sign-out-alt"></i> Keluar
-                    </a>
-                </li>
-            </ul>
-
-        </nav>
+        <?php include "../templates/sidebar.php"; ?>
         <!-- Content Area -->
         <div class="content">
             <div class="content-header">
@@ -138,9 +49,10 @@ $current_page = basename($_SERVER['PHP_SELF']);
             <!-- Daftar Ayat Harian -->
             <div class="main-content" style="margin-top: 1.5rem;">
                 <h2 class="section-title">Daftar Jemaat</h2>
-                <a href="tambah_jemaat.php" class="btn btn-primary" style="padding: 8px 12px; background-color: #007bff; color: white; border-radius: 5px; text-decoration: none;">
-        <i class="fas fa-plus"></i> Tambahkan Data Jemaat
-    </a>
+                <a href="tambah_jemaat.php" class="btn btn-primary"
+                    style="padding: 8px 12px; background-color: #007bff; color: white; border-radius: 5px; text-decoration: none;">
+                    <i class="fas fa-plus"></i> Tambahkan Data Jemaat
+                </a>
                 <div class="table-container">
                     <table>
                         <thead>
@@ -152,7 +64,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                 <th>Tanggal Lahir</th>
                                 <th>Alamat</th>
                                 <th>Nomor Telepon</th>
-                                
+
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -168,7 +80,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                                         <td><?php echo htmlspecialchars($row['tanggal_lahir']); ?></td>
                                         <td><?php echo htmlspecialchars($row['alamat']); ?></td>
                                         <td><?php echo htmlspecialchars($row['nomor_telepon']); ?></td>
-                                        
+
                                         <td>
                                             <div class="action-buttons">
                                                 <button class="btn btn-sm btn-view"
@@ -203,4 +115,5 @@ $current_page = basename($_SERVER['PHP_SELF']);
         }
     }
 </script>
+
 </html>
