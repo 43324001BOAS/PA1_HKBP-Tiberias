@@ -336,6 +336,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             color: #0066cc;
         }
     </style>
+<link rel="stylesheet" href="admin-theme.css">
 </head>
 <body>
 <div class="container">

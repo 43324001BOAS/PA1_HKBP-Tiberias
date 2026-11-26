@@ -239,6 +239,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             border: 1px solid var(--border-color);
         }
     </style>
+<link rel="stylesheet" href="admin-theme.css">
 </head>
 <body>
     <div class="container">

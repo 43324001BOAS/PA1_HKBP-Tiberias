@@ -195,6 +195,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             margin-top: 5px;
         }
     </style>
+<link rel="stylesheet" href="admin-theme.css">
 </head>
 <body>
     <div class="container">

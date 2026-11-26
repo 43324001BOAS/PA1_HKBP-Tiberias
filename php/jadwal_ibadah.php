@@ -34,13 +34,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
         rel="stylesheet">
 <meta name="csrf-token" content="<?php echo htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8'); ?>">
     <script src="admin-actions.js" defer></script>
+<link rel="stylesheet" href="admin-theme.css">
 </head>
 
 <body>
     <div class="wrapper">
         <!-- Sidebar -->
         <?php include "../templates/sidebar.php"; ?>
-        </nav>
         <!-- Content Area -->
         <div class="content">
             <div class="content-header">
