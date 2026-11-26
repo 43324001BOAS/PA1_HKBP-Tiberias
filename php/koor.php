@@ -43,7 +43,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 <link rel="stylesheet" href="admin-theme.css">
 </head>
 
-<>
+<body>
     <div class="wrapper">
         <!-- Sidebar -->
         <?php include "../templates/sidebar.php"; ?>
