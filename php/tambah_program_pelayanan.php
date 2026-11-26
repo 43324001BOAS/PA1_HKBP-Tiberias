@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/auth.php';
+
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 include "koneksi.php";
 
 $status = "";
@@ -212,7 +214,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
         <?php endif; ?>
         
-        <form method="POST">
+        <form method="POST"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="uraian">Uraian:</label>
                 <textarea name="uraian" id="uraian" required><?php echo isset($_POST['uraian']) ? htmlspecialchars($_POST['uraian']) : ''; ?></textarea>

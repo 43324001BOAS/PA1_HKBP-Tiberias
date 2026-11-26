@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/auth.php';
+
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 include "koneksi.php";
 
 // Cek session login
@@ -9,8 +11,8 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 // Proses hapus data
-if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['no'])) {
-    $no = $_GET['no'];
+if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['no'])) {
+    $no = $_POST['no'];
     
     // Validasi input
     if (!is_numeric($no)) {
@@ -86,6 +88,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
             background-color: #0056b3;
         }
     </style>
+<meta name="csrf-token" content="<?php echo htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8'); ?>">
+    <script src="admin-actions.js" defer></script>
 </head>
 
 <body>
@@ -164,7 +168,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 <script>
     function confirmDelete(no) {
         if (confirm('Apakah anda yakin ingin menghapus program pelayanan ini?')) {
-            window.location.href = 'program_pelayanan.php?action=delete&no=' + no;
+            submitAdminDelete('program_pelayanan.php', 'no', no);
         }
     }
 </script>

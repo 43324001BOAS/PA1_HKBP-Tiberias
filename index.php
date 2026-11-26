@@ -14,43 +14,37 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
 
 
 <!--[if !IE]><!-->
-<html lang="en">
+<html lang="id">
 <!--<![endif]-->
 
 <!-- Head BEGIN -->
 
 <head>
   <meta charset="utf-8">
-  <title>HKBP TIberias </title>
+  <title>HKBP Tiberias Lumban Bulbul | Selamat Datang</title>
 
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
 
-  <meta content="Metronic Shop UI description" name="description">
-  <meta content="Metronic Shop UI keywords" name="keywords">
-  <meta content="keenthemes" name="author">
+  <meta name="description" content="Informasi ibadah, pelayanan, dan kegiatan HKBP Tiberias Lumban Bulbul, Balige.">
+  <meta name="theme-color" content="#203c5a">
 
-  <meta property="og:site_name" content="-CUSTOMER VALUE-">
-  <meta property="og:title" content="-CUSTOMER VALUE-">
-  <meta property="og:description" content="-CUSTOMER VALUE-">
+  <meta property="og:site_name" content="HKBP Tiberias Lumban Bulbul">
+  <meta property="og:title" content="HKBP Tiberias Lumban Bulbul">
+  <meta property="og:description" content="Tempat bertumbuh dalam iman, bersekutu dalam kasih, dan melayani sesama.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="-CUSTOMER VALUE-"><!-- link to image for socio -->
-  <meta property="og:url" content="-CUSTOMER VALUE-">
+  <meta property="og:image" content="assets/corporate/img/logos/LOGO%20HKBP.png">
 
   <link rel="shortcut icon" href="favicon.ico">
 
   <!-- Font Awesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Google Fonts -->
-  <link rel="stylesheet" href="style.css">
   <link
     href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
     rel="stylesheet">
 
   <!-- Fonts START -->
-  <link
-    href="http://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|PT+Sans+Narrow|Source+Sans+Pro:200,300,400,600,700,900&amp;subset=all"
-    rel="stylesheet" type="text/css">
   <!-- Fonts END -->
 
   <!-- Global styles START -->
@@ -70,7 +64,6 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <link href="assets/corporate/css/style.css" rel="stylesheet">
   <link href="assets/corporate/css/style-responsive.css" rel="stylesheet">
   <link href="assets/corporate/css/themes/red.css" rel="stylesheet" id="style-color">
-  <link href="assets/corporate/css/custom.css" rel="stylesheet">
   <!-- Theme styles END -->
   <style>
     .container1 {
@@ -245,7 +238,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
 
     @media (max-width: 768px) {
       .ayat-content {
-        flex-directbon: column;
+        flex-direction: column;
       }
 
       .ayat-image {
@@ -253,7 +246,7 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
       }
     }
   </style>
-  <link rel="stylesheet" href="php/style10.css">
+  <link href="assets/corporate/css/custom.css" rel="stylesheet">
   <link
     href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
     rel="stylesheet">
@@ -525,8 +518,6 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
 
   <!-- BEGIN PRE-FOOTER -->
   <?php include "templates/footer.php"; ?>
-  </div>
-  </div>
 
   <!-- END FOOTER -->
 

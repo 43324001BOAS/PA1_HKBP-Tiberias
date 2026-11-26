@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
 
 // Validasi dan sanitasi input ID
@@ -27,63 +29,50 @@ while ($row = mysqli_fetch_assoc($kategoriResult)) {
     $validKategori[$row['id']] = $row['nama_kategori'];
 }
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Sanitasi input form
-    $new_nama = mysqli_real_escape_string($conn, $_POST['nama']);
-    $new_kategori_id = mysqli_real_escape_string($conn, $_POST['kategori']);
-    $new_deskripsi = mysqli_real_escape_string($conn, $_POST['deskripsi']);
-    
-    // Menjaga gambar lama jika tidak ada gambar baru
-    $new_gambar = $struktur['gambar'];
-    
-    // Cek apakah gambar baru diupload
-    if (!empty($_FILES['gambar']['name'])) {
-        $target_dir = "uploads/struktur_gereja/";
-        $imageFileType = strtolower(pathinfo($_FILES["gambar"]["name"], PATHINFO_EXTENSION));
-        $new_filename = uniqid() . '.' . $imageFileType;
-        $target_file = $target_dir . $new_filename;
-        
-        // Validasi apakah file yang diupload adalah gambar
-        $check = getimagesize($_FILES["gambar"]["tmp_name"]);
-        if ($check !== false) {
-            // Validasi ukuran gambar (maksimal 2MB)
-            if ($_FILES["gambar"]["size"] <= 2000000) {
-                // Izinkan format gambar JPG, JPEG, PNG, GIF
-                $allowedExtensions = ["jpg", "jpeg", "png", "gif"];
-                if (in_array($imageFileType, $allowedExtensions)) {
-                    // Coba upload file gambar
-                    if (move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
-                        // Hapus gambar lama jika ada
-                        if (!empty($struktur['gambar']) && file_exists($target_dir . $struktur['gambar'])) {
-                            unlink($target_dir . $struktur['gambar']);
-                        }
-                        $new_gambar = $new_filename;
-                    } else {
-                        $error = "Terjadi kesalahan saat mengupload gambar.";
-                    }
-                } else {
-                    $error = "Hanya format JPG, JPEG, PNG & GIF yang diperbolehkan.";
-                }
-            } else {
-                $error = "Ukuran gambar terlalu besar (maks 2MB).";
-            }
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $newName = trim(isset($_POST['nama']) ? (string) $_POST['nama'] : '');
+    $newDescription = trim(isset($_POST['deskripsi']) ? (string) $_POST['deskripsi'] : '');
+    $categoryId = filter_var(isset($_POST['kategori']) ? $_POST['kategori'] : null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $error = '';
+    if ($newName === ''  || $newDescription === '') {
+        $error = 'Nama dan deskripsi wajib diisi.';
+    }
+        if ($error === '' && ($categoryId === false || !array_key_exists($categoryId, $validKategori))) {
+        $error = 'Kategori tidak valid.';
+    }
+
+    $newImagePath = false;
+    $newImage = $struktur['gambar'];
+    if ($error === '' && isset($_FILES['gambar']) && $_FILES['gambar']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $uploadError = '';
+        $newImagePath = store_uploaded_image($_FILES['gambar'], 'struktur_gereja', 2000000, $uploadError);
+        if ($newImagePath === false) {
+            $error = $uploadError;
         } else {
-            $error = "File yang diupload bukan gambar.";
+            $newImage = basename($newImagePath);
         }
     }
-    
-    // Jika tidak ada error, lakukan update data
-    if (!isset($error) && array_key_exists($new_kategori_id, $validKategori)) {
-        $update_query = "UPDATE struktur_gereja SET nama='$new_nama', kategori_id='$new_kategori_id', deskripsi='$new_deskripsi', gambar='$new_gambar' WHERE id=$id";
-        
-        if (mysqli_query($conn, $update_query)) {
-            header("Location: struktur_gereja.php?status=success&message=" . urlencode("Struktur Gereja berhasil diperbarui"));
+
+    if ($error === '') {
+        try {
+            $update = $conn->prepare('UPDATE struktur_gereja SET nama = ?, kategori_id = ?, deskripsi = ?, gambar = ? WHERE id = ?');
+            $update->bind_param('sissi', $newName, $categoryId, $newDescription, $newImage, $id);
+            $update->execute();
+            if ($newImagePath !== false && !empty($struktur['gambar'])) {
+                $oldImage = 'uploads/struktur_gereja/' . basename($struktur['gambar']);
+                if (!delete_uploaded_file($oldImage)) {
+                    error_log('Gagal menghapus gambar lama: ' . basename($struktur['gambar']));
+                }
+            }
+            header('Location: struktur_gereja.php?status=success&message=' . urlencode('Struktur Gereja berhasil diperbarui'));
             exit;
-        } else {
-            $error = "Error: " . mysqli_error($conn);
+        } catch (mysqli_sql_exception $exception) {
+            error_log('Gagal memperbarui struktur gereja: ' . $exception->getMessage());
+            if ($newImagePath !== false) {
+                delete_uploaded_file($newImagePath);
+            }
+            $error = 'Data gagal diperbarui. Silakan coba lagi.';
         }
-    } elseif (!array_key_exists($new_kategori_id, $validKategori)) {
-        $error = "Kategori tidak valid.";
     }
 }
 ?>
@@ -245,7 +234,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </div>
             <?php endif; ?>
             
-            <form method="post" enctype="multipart/form-data">
+            <form method="post" enctype="multipart/form-data"><?php echo csrf_field(); ?>
                 <div class="form-group">
                     <label>Nama</label>
                     <input type="text" name="nama" value="<?php echo htmlspecialchars($struktur['nama']); ?>" required>

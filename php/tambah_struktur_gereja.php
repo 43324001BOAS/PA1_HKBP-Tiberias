@@ -1,6 +1,8 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 $status = "";
 $message = "";
@@ -15,66 +17,50 @@ while ($row = mysqli_fetch_assoc($kategoriResult)) {
 }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $nama = mysqli_real_escape_string($conn, $_POST['nama']);
-    $kategori_id = mysqli_real_escape_string($conn, $_POST['kategori']);
-    $deskripsi = mysqli_real_escape_string($conn, $_POST['deskripsi']);
+    $nama = trim(isset($_POST['nama']) ? (string) $_POST['nama'] : '');
+    $kategoriId = filter_var(
+        isset($_POST['kategori']) ? $_POST['kategori'] : null,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    );
+    $deskripsi = trim(isset($_POST['deskripsi']) ? (string) $_POST['deskripsi'] : '');
+    $uploadError = '';
+    $imagePath = store_uploaded_image(
+        isset($_FILES['gambar']) ? $_FILES['gambar'] : null,
+        'struktur_gereja',
+        2000000,
+        $uploadError
+    );
 
-    $uploadOk = 1;
-    $target_dir = "uploads/struktur_gereja/";
-    $imageFileType = strtolower(pathinfo($_FILES["gambar"]["name"], PATHINFO_EXTENSION));
-    $new_filename = uniqid() . '.' . $imageFileType;
-    $target_file = $target_dir . $new_filename;
-
-    // Validasi gambar
-    if (isset($_FILES["gambar"]["tmp_name"]) && $_FILES["gambar"]["tmp_name"] != "") {
-        $check = getimagesize($_FILES["gambar"]["tmp_name"]);
-        if ($check === false) {
-            $status = "error";
-            $message = "File bukan gambar.";
-            $uploadOk = 0;
-        }
-
-        if ($_FILES["gambar"]["size"] > 2000000) {
-            $status = "error";
-            $message = "Ukuran gambar terlalu besar (max 2MB).";
-            $uploadOk = 0;
-        }
-
-        $allowedExtensions = ["jpg", "jpeg", "png", "gif"];
-        if (!in_array($imageFileType, $allowedExtensions)) {
-            $status = "error";
-            $message = "Format gambar tidak didukung.";
-            $uploadOk = 0;
-        }
-    } else {
+    if ($nama === '' || $deskripsi === '') {
         $status = "error";
-        $message = "Gambar tidak ditemukan.";
-        $uploadOk = 0;
-    }
-
-    if ($uploadOk && isset($_SESSION['user_id']) && array_key_exists($kategori_id, $validKategori)) {
-        if (move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
-            $user_id = $_SESSION['user_id'];
-            $query = "INSERT INTO struktur_gereja (nama, kategori_id, deskripsi, gambar, user_id) 
-                      VALUES ('$nama', '$kategori_id', '$deskripsi', '$new_filename', '$user_id')";
-    
-            if (mysqli_query($conn, $query)) {
-                header("Location: struktur_gereja.php?status=success&message=" . urlencode("Struktur Gereja berhasil ditambahkan"));
-                exit;
-            } else {
-                $status = "error";
-                $message = "Database error: " . mysqli_error($conn);
-                if (file_exists($target_file)) {
-                    unlink($target_file);
-                }
-            }
-        } else {
-            $status = "error";
-            $message = "Upload gambar gagal.";
-        }
-    } elseif (!array_key_exists($kategori_id, $validKategori)) {
+        $message = "Nama dan deskripsi wajib diisi.";
+    } elseif ($kategoriId === false || !array_key_exists($kategoriId, $validKategori)) {
         $status = "error";
         $message = "Kategori tidak valid.";
+    } elseif ($imagePath === false) {
+        $status = "error";
+        $message = $uploadError;
+    } else {
+        $filename = basename($imagePath);
+        $userId = (int) $_SESSION['user_id'];
+        try {
+            $stmt = $conn->prepare(
+                "INSERT INTO struktur_gereja (nama, kategori_id, deskripsi, gambar, user_id) VALUES (?, ?, ?, ?, ?)"
+            );
+            $stmt->bind_param("sissi", $nama, $kategoriId, $deskripsi, $filename, $userId);
+            $stmt->execute();
+            header("Location: struktur_gereja.php?status=success&message=" . urlencode("Struktur Gereja berhasil ditambahkan"));
+            exit;
+        } catch (mysqli_sql_exception $exception) {
+            error_log("Gagal menyimpan struktur gereja: " . $exception->getMessage());
+            $absolutePath = __DIR__ . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $imagePath);
+            if (is_file($absolutePath) && !unlink($absolutePath)) {
+                error_log("Gagal membersihkan unggahan struktur gereja: " . $filename);
+            }
+            $status = "error";
+            $message = "Struktur gereja gagal disimpan. Silakan coba lagi.";
+        }
     }
 }
 ?>
@@ -368,7 +354,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <?php endif; ?>
 
     <div class="form-container">
-        <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+        <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="nama" class="required">Nama Struktur Gereja</label>
                 <input type="text" id="nama" name="nama" required>

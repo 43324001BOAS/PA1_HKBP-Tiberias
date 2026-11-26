@@ -1,6 +1,8 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 // Validate and sanitize input
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -204,7 +206,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
         <?php endif; ?>
         
-        <form method="POST">
+        <form method="POST"><?php echo csrf_field(); ?>
         <div class="form-group">
                 <label for="nama_kategori">Nama Kategori Struktur Gereja:</label>
                 <input type="text" name="nama_kategori" id="nama_kategori" value="<?php echo htmlspecialchars($kategori['nama_kategori']); ?>" required>

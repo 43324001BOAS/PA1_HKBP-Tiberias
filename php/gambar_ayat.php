@@ -1,31 +1,41 @@
 <?php
-include "koneksi.php";
-$result = mysqli_query($conn, "SELECT g.*, u.username as admin_name 
-                              FROM gambar_ayat g 
-                              JOIN users u ON g.user_id = u.id 
-                              ORDER BY g.id DESC");
+require_once __DIR__ . '/auth.php';
 
-if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['id'])) {
-    $id = (int)$_GET['id'];
-    
-    // Hapus file gambar terlebih dahulu
-    $query = "SELECT gambar FROM gambar_ayat WHERE id = $id";
-    $res = mysqli_query($conn, $query);
-    $row = mysqli_fetch_assoc($res);
-    if ($row && file_exists($row['gambar'])) {
-        unlink($row['gambar']);
+include "koneksi.php";
+require_database_table($conn, 'gambar_ayat');
+
+if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'])) {
+    $id = filter_var($_POST['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($id === false) {
+        http_response_code(400);
+        exit('ID tidak valid.');
     }
+
+    $select = $conn->prepare("SELECT gambar FROM gambar_ayat WHERE id = ?");
+    $select->bind_param("i", $id);
+    $select->execute();
+    $image = $select->get_result()->fetch_assoc();
 
     $stmt = $conn->prepare("DELETE FROM gambar_ayat WHERE id = ?");
     $stmt->bind_param("i", $id);
 
-    if ($stmt->execute()) {
+    try {
+        $stmt->execute();
+        if ($stmt->affected_rows === 1 && $image && !delete_uploaded_file($image['gambar'])) {
+            error_log("Gagal menghapus gambar ayat dari penyimpanan: " . basename($image['gambar']));
+        }
         header("Location: gambar_ayat.php?status=success&message=Gambar ayat berhasil dihapus");
         exit;
-    } else {
-        die("Error menghapus data: " . $stmt->error);
+    } catch (mysqli_sql_exception $exception) {
+        error_log("Gagal menghapus gambar ayat: " . $exception->getMessage());
+        http_response_code(500);
+        exit("Gambar ayat gagal dihapus.");
     }
 }
+$result = mysqli_query($conn, "SELECT g.*, u.username as admin_name
+                              FROM gambar_ayat g
+                              JOIN users u ON g.user_id = u.id
+                              ORDER BY g.id DESC");
 $current_page = basename($_SERVER['PHP_SELF']);
 ?>
 
@@ -70,6 +80,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
             margin-top: 10px;
         }
     </style>
+<meta name="csrf-token" content="<?php echo htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8'); ?>">
+    <script src="admin-actions.js" defer></script>
 </head>
 
 <body>
@@ -233,7 +245,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <script>
             function confirmDelete(id) {
             if (confirm("Apakah Anda yakin ingin menghapus gambar ini?")) {
-            window.location.href = "gambar_ayat.php?action=delete&id=" + id;
+            submitAdminDelete('gambar_ayat.php', 'id', id);
         }
     }
     </script>

@@ -58,7 +58,6 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
   <!-- Font Awesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Google Fonts -->
-  <link rel="stylesheet" href="style.css">
   <link
     href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
     rel="stylesheet">
@@ -224,39 +223,6 @@ Purchase Premium Metronic Admin Theme: http://themeforest.net/item/metronic-resp
 <!-- BEGIN PRE-FOOTER -->
 <?php include "templates/footer.php"; ?>
 <!-- END PRE-FOOTER -->
-
-<!-- BEGIN FOOTER -->
-<div class="footer">
-  <div class="container">
-    <div class="row">
-      <!-- BEGIN COPYRIGHT -->
-      <div class="col-md-4 col-sm-4 padding-top-10">
-        2015 © Keenthemes. ALL Rights Reserved. <a href="javascript:;">Privacy Policy</a> | <a href="javascript:;">Terms
-          of Service</a>
-      </div>
-      <!-- END COPYRIGHT -->
-      <!-- BEGIN PAYMENTS -->
-      <div class="col-md-4 col-sm-4">
-        <ul class="social-footer list-unstyled list-inline pull-right">
-          <li><a href="javascript:;"><i class="fa fa-facebook"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-google-plus"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-dribbble"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-linkedin"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-twitter"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-skype"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-github"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-youtube"></i></a></li>
-          <li><a href="javascript:;"><i class="fa fa-dropbox"></i></a></li>
-        </ul>
-      </div>
-      <!-- END PAYMENTS -->
-      <!-- BEGIN POWERED -->
-
-      <!-- END POWERED -->
-    </div>
-  </div>
-</div>
-<!-- END FOOTER -->
 
 <!-- Load javascripts at bottom, this will reduce page load time -->
 <!-- BEGIN CORE PLUGINS (REQUIRED FOR ALL PAGES) -->

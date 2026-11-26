@@ -1,9 +1,11 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
 
 // Proses hapus data jika action = delete dan id tersedia
-if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['id'])) {
-    $id = (int)$_GET['id'];
+if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'])) {
+    $id = (int)$_POST['id'];
 
     // Cek apakah ID valid
     if ($id > 0) {
@@ -17,8 +19,8 @@ if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['id']))
 
             if ($stmt->execute()) {
                 // Hapus file gambar dari folder uploads
-                if (!empty($img_data['gambar']) && file_exists("uploads/acara_koor" . $img_data['gambar'])) {
-                    unlink("uploads/acara_koor" . $img_data['gambar']);
+                if (!empty($img_data['gambar']) && !delete_uploaded_file("uploads/acara_koor/" . basename($img_data['gambar']))) {
+                    error_log("Gagal menghapus gambar acara koor: " . basename($img_data['gambar']));
                 }
                 header("Location: acara_koor.php?status=success&message=" . urlencode("Acara Koor berhasil dihapus"));
                 exit;
@@ -145,6 +147,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
 }
 
         </style>
+<meta name="csrf-token" content="<?php echo htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8'); ?>">
+    <script src="admin-actions.js" defer></script>
 </head>
 
 <body>
@@ -208,7 +212,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <script>
     function confirmDelete(id) {
         if (confirm('Apakah Anda yakin ingin menghapus galeri ini?')) {
-            window.location.href = 'acara_koor.php?action=delete&id=' + id;
+            submitAdminDelete('acara_koor.php', 'id', id);
         }
     }
     </script>

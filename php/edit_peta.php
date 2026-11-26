@@ -1,34 +1,42 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
+require_database_table($conn, 'peta');
 
 // Validate and sanitize input
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 if ($id <= 0) {
-    header("Location: galeri.php");
+    header("Location: peta.php");
     exit;
 }
 
-$result = mysqli_query($conn, "SELECT * FROM galeri WHERE id = $id");
+$select = $conn->prepare("SELECT * FROM peta WHERE id = ?");
+$select->bind_param("i", $id);
+$select->execute();
+$result = $select->get_result();
 
 if (!$result || mysqli_num_rows($result) == 0) {
-    header("Location: galeri.php");
+    header("Location: peta.php");
     exit;
 }
 
 $galeri = mysqli_fetch_assoc($result);
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $new_nama_event = mysqli_real_escape_string($conn, $_POST['nama_event']);
-    $new_deskripsi = mysqli_real_escape_string($conn, $_POST['deskripsi']);
-    $new_gambar = mysqli_real_escape_string($conn, $_POST['gambar']);
+    $new_nama_event = trim(isset($_POST['nama_event']) ? (string) $_POST['nama_event'] : '');
+    $new_deskripsi = trim(isset($_POST['deskripsi']) ? (string) $_POST['deskripsi'] : '');
+    $new_gambar = trim(isset($_POST['gambar']) ? (string) $_POST['gambar'] : '');
 
-    $update_query = "UPDATE galeri SET nama_event='$new_nama_event', deskripsi='$new_deskripsi', gambar='$new_gambar' WHERE id=$id";
-    
-    if (mysqli_query($conn, $update_query)) {
-        header("Location: galeri.php?status=success&message=".urlencode("galeri berhasil diperbarui"));
+    if ($new_nama_event === '' || $new_deskripsi === '' || $new_gambar === '') {
+        $error = "Semua field wajib diisi.";
     } else {
-        $error = "Error: " . mysqli_error($conn);
+        $update = $conn->prepare("UPDATE peta SET nama_event = ?, deskripsi = ?, gambar = ? WHERE id = ?");
+        $update->bind_param("sssi", $new_nama_event, $new_deskripsi, $new_gambar, $id);
+        $update->execute();
+        header("Location: peta.php?status=success&message=" . urlencode("Data peta berhasil diperbarui"));
+        exit;
     }
 }
 ?>
@@ -189,7 +197,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
         <?php endif; ?>
         
-        <form method="POST">
+        <form method="POST"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="nama_event">Nama Event:</label>
                 <textarea name="nama_event" id="nama_event" required><?php echo htmlspecialchars($galeri['nama_event']); ?></textarea>

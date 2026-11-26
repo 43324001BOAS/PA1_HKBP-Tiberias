@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/auth.php';
+
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 include "koneksi.php";
 
 // Cek login
@@ -8,14 +10,18 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+$userId = (int) $_SESSION['user_id'];
 if ($id <= 0) {
     header("Location: warta_jemaat.php");
     exit;
 }
 
 // Ambil data warta
-$result = mysqli_query($conn, "SELECT * FROM warta_jemaat WHERE id = $id");
-if (!$result || mysqli_num_rows($result) == 0) {
+$select = $conn->prepare("SELECT * FROM warta_jemaat WHERE id = ? AND user_id = ?");
+$select->bind_param("ii", $id, $userId);
+$select->execute();
+$result = $select->get_result();
+if ($result->num_rows === 0) {
     header("Location: warta_jemaat.php");
     exit;
 }
@@ -24,52 +30,46 @@ $error = "";
 
 // Proses jika form disubmit
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $judul = mysqli_real_escape_string($conn, $_POST['judul']);
-    $keterangan = mysqli_real_escape_string($conn, $_POST['keterangan']);
-    $user_id = $_SESSION['user_id'];
-    $file_pdf = $warta['file_pdf']; // Default: file lama
+    $judul = trim(isset($_POST['judul']) ? (string) $_POST['judul'] : '');
+    $keterangan = trim(isset($_POST['keterangan']) ? (string) $_POST['keterangan'] : '');
+    $newFilePath = false;
+    $fileName = $warta['file_pdf'];
 
-    // Jika ada file baru
-    if (isset($_FILES['file_pdf']) && $_FILES['file_pdf']['error'] === UPLOAD_ERR_OK) {
-        $allowedExt = ['pdf'];
-        $fileTmp = $_FILES['file_pdf']['tmp_name'];
-        $fileName = basename($_FILES['file_pdf']['name']);
-        $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-
-        if (in_array($fileExt, $allowedExt)) {
-            $uploadDir = 'uploads/warta_jemaat/';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
-            $newFileName = uniqid('warta_', true) . '.' . $fileExt;
-            $uploadPath = $uploadDir . $newFileName;
-
-            if (move_uploaded_file($fileTmp, $uploadPath)) {
-                // Hapus file lama jika ada
-                if (!empty($warta['file_pdf']) && file_exists($uploadDir . $warta['file_pdf'])) {
-                    unlink($uploadDir . $warta['file_pdf']);
-                }
-                $file_pdf = $newFileName;
-            } else {
-                $error = "Gagal mengunggah file baru.";
-            }
+    if ($judul === '' || $keterangan === '') {
+        $error = "Judul dan keterangan wajib diisi.";
+    } elseif (isset($_FILES['file_pdf']) && $_FILES['file_pdf']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $uploadError = '';
+        $newFilePath = store_uploaded_pdf($_FILES['file_pdf'], 'warta_jemaat', 15728640, $uploadError);
+        if ($newFilePath === false) {
+            $error = $uploadError;
         } else {
-            $error = "Hanya file PDF yang diperbolehkan.";
+            $fileName = basename($newFilePath);
         }
     }
 
-    // Simpan ke database jika tidak ada error
-    if (empty($error)) {
-        $query = "UPDATE warta_jemaat 
-                  SET judul = '$judul', keterangan = '$keterangan', file_pdf = '$file_pdf', user_id = '$user_id' 
-                  WHERE id = $id";
+    if ($error === '') {
+        try {
+            $update = $conn->prepare(
+                "UPDATE warta_jemaat SET judul = ?, keterangan = ?, file_pdf = ? WHERE id = ? AND user_id = ?"
+            );
+            $update->bind_param("sssii", $judul, $keterangan, $fileName, $id, $userId);
+            $update->execute();
 
-        if (mysqli_query($conn, $query)) {
+            if ($newFilePath !== false && !empty($warta['file_pdf'])) {
+                $oldFile = 'uploads/warta_jemaat/' . basename($warta['file_pdf']);
+                if (!delete_uploaded_file($oldFile)) {
+                    error_log("Gagal menghapus berkas warta lama: " . basename($warta['file_pdf']));
+                }
+            }
+
             header("Location: warta_jemaat.php?status=success&message=" . urlencode("Warta Jemaat berhasil diperbarui"));
             exit;
-        } else {
-            $error = "Error saat menyimpan: " . mysqli_error($conn);
+        } catch (mysqli_sql_exception $exception) {
+            error_log("Gagal memperbarui warta jemaat: " . $exception->getMessage());
+            if ($newFilePath !== false) {
+                delete_uploaded_file($newFilePath);
+            }
+            $error = "Warta jemaat gagal diperbarui. Silakan coba lagi.";
         }
     }
 }
@@ -231,7 +231,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <div class="alert"><?php echo $error; ?></div>
     <?php endif; ?>
 
-    <form method="POST" enctype="multipart/form-data">
+    <form method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="judul">Judul</label>
             <textarea name="judul" id="judul" required><?php echo htmlspecialchars($warta['judul']); ?></textarea>

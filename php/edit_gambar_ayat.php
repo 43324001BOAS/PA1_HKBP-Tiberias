@@ -1,5 +1,8 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
+require_database_table($conn, 'gambar_ayat');
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
@@ -19,58 +22,48 @@ $gambar_ayat = mysqli_fetch_assoc($result);
 $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $referensi = mysqli_real_escape_string($conn, $_POST['referensi']);
-    
-    // Jika ada file baru diupload
-    if (!empty($_FILES["gambar"]["name"])) {
-        $target_dir = "uploads/ayat/";
-        $target_file = $target_dir . basename($_FILES["gambar"]["name"]);
-        $uploadOk = 1;
-        $imageFileType = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
+    $referensi = trim(isset($_POST['referensi']) ? (string) $_POST['referensi'] : '');
+    $tanggalDibuat = isset($_POST['tanggal_dibuat']) ? (string) $_POST['tanggal_dibuat'] : '';
+    $parsedDate = DateTime::createFromFormat('!Y-m-d', $tanggalDibuat);
 
-        // Check if image file is a actual image or fake image
-        $check = getimagesize($_FILES["gambar"]["tmp_name"]);
-        if ($check === false) {
-            $error = "File bukan gambar.";
-            $uploadOk = 0;
-        }
-
-        // Check file size (max 5MB)
-        if ($_FILES["gambar"]["size"] > 5000000) {
-            $error = "Ukuran gambar terlalu besar (maks 5MB).";
-            $uploadOk = 0;
-        }
-
-        // Allow certain file formats
-        $allowed_types = ["jpg", "jpeg", "png", "gif"];
-        if (!in_array($imageFileType, $allowed_types)) {
-            $error = "Hanya format JPG, JPEG, PNG & GIF yang diperbolehkan.";
-            $uploadOk = 0;
-        }
-
-        if ($uploadOk == 1) {
-            // Hapus file lama
-            if (file_exists($gambar_ayat['gambar'])) {
-                unlink($gambar_ayat['gambar']);
-            }
-            
-            if (move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
-                $update_query = "UPDATE gambar_ayat SET referensi='$referensi', gambar='$target_file', tanggal_dibuat='$tanggal_dibuat'  WHERE id=$id";
-            } else {
-                $error = "Maaf, terjadi error saat mengupload gambar.";
-            }
-        }
-    } else {
-        // Jika tidak ada file baru diupload, hanya update referensi
-        $update_query = "UPDATE gambar_ayat SET referensi='$referensi', tanggal_dibuat='$tanggal_dibuat'  WHERE id=$id";
+    if ($referensi === '') {
+        $error = "Referensi ayat wajib diisi.";
+    } elseif (!$parsedDate || $parsedDate->format('Y-m-d') !== $tanggalDibuat) {
+        $error = "Tanggal tidak valid.";
     }
-    
-    if (empty($error) && isset($update_query)) {
-        if (mysqli_query($conn, $update_query)) {
+
+    $newImagePath = false;
+    $newImage = $gambar_ayat['gambar'];
+    if ($error === '' && isset($_FILES['gambar']) && $_FILES['gambar']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $uploadError = '';
+        $newImagePath = store_uploaded_image($_FILES['gambar'], 'ayat', 5000000, $uploadError);
+        if ($newImagePath === false) {
+            $error = $uploadError;
+        } else {
+            $newImage = $newImagePath;
+        }
+    }
+
+    if ($error === '') {
+        try {
+            $update = $conn->prepare(
+                "UPDATE gambar_ayat SET referensi = ?, gambar = ?, tanggal_dibuat = ? WHERE id = ?"
+            );
+            $update->bind_param("sssi", $referensi, $newImage, $tanggalDibuat, $id);
+            $update->execute();
+
+            if ($newImagePath !== false && !delete_uploaded_file($gambar_ayat['gambar'])) {
+                error_log("Gagal menghapus gambar ayat lama: " . basename($gambar_ayat['gambar']));
+            }
+
             header("Location: gambar_ayat.php?status=success&message=Gambar ayat berhasil diperbarui");
             exit;
-        } else {
-            $error = "Error: " . mysqli_error($conn);
+        } catch (mysqli_sql_exception $exception) {
+            error_log("Gagal memperbarui gambar ayat: " . $exception->getMessage());
+            if ($newImagePath !== false) {
+                delete_uploaded_file($newImagePath);
+            }
+            $error = "Gambar ayat gagal diperbarui. Silakan coba lagi.";
         }
     }
 }
@@ -241,7 +234,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
         <?php endif; ?>
         
-        <form method="POST" enctype="multipart/form-data">
+        <form method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="referensi">Referensi:</label>
                 <input type="text" name="referensi" id="referensi" 

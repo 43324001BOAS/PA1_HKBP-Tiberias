@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
 
 // Validate and sanitize input
@@ -18,57 +20,47 @@ if (!$result || mysqli_num_rows($result) == 0) {
 
 $event = mysqli_fetch_assoc($result);
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $new_nama = mysqli_real_escape_string($conn, $_POST['nama']);
-    $new_deskripsi = mysqli_real_escape_string($conn, $_POST['deskripsi']);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $newName = trim(isset($_POST['nama']) ? (string) $_POST['nama'] : '');
+    $newDescription = trim(isset($_POST['deskripsi']) ? (string) $_POST['deskripsi'] : '');
     
-    // Keep the old image by default
-    $new_gambar = $event['gambar'];
-    
-    // Check if a new image was uploaded
-    if (!empty($_FILES['gambar']['name'])) {
-        $target_dir = "uploads/";
-        $imageFileType = strtolower(pathinfo($_FILES["gambar"]["name"], PATHINFO_EXTENSION));
-        $new_filename = uniqid() . '.' . $imageFileType;
-        $target_file = $target_dir . $new_filename;
-        
-        // Check if image file is a actual image
-        $check = getimagesize($_FILES["gambar"]["tmp_name"]);
-        if ($check !== false) {
-            // Check file size (max 2MB)
-            if ($_FILES["gambar"]["size"] <= 2000000) {
-                // Allow certain file formats
-                $allowedExtensions = ["jpg", "jpeg", "png", "gif"];
-                if (in_array($imageFileType, $allowedExtensions)) {
-                    // Try to upload file
-                    if (move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
-                        // Delete old image if it exists
-                        if (!empty($event['gambar']) && file_exists($target_dir . $event['gambar'])) {
-                            unlink($target_dir . $event['gambar']);
-                        }
-                        $new_gambar = $new_filename;
-                    } else {
-                        $error = "Terjadi kesalahan saat mengupload gambar.";
-                    }
-                } else {
-                    $error = "Hanya format JPG, JPEG, PNG & GIF yang diperbolehkan.";
-                }
-            } else {
-                $error = "Ukuran gambar terlalu besar (max 2MB).";
-            }
-        } else {
-            $error = "File bukan gambar.";
-        }
+    $error = '';
+    if ($newName === ''  || $newDescription === '') {
+        $error = 'Nama dan deskripsi wajib diisi.';
     }
     
-    if (!isset($error)) {
-        $update_query = "UPDATE event_galeri SET nama='$new_nama', deskripsi='$new_deskripsi', gambar='$new_gambar' WHERE id=$id";
-        
-        if (mysqli_query($conn, $update_query)) {
-            header("Location: event_galeri.php?status=success&message=".urlencode("Event Galeri berhasil diperbarui"));
-            exit;
+
+    $newImagePath = false;
+    $newImage = $event['gambar'];
+    if ($error === '' && isset($_FILES['gambar']) && $_FILES['gambar']['error'] !== UPLOAD_ERR_NO_FILE) {
+        $uploadError = '';
+        $newImagePath = store_uploaded_image($_FILES['gambar'], '', 2000000, $uploadError);
+        if ($newImagePath === false) {
+            $error = $uploadError;
         } else {
-            $error = "Error: " . mysqli_error($conn);
+            $newImage = basename($newImagePath);
+        }
+    }
+
+    if ($error === '') {
+        try {
+            $update = $conn->prepare('UPDATE event_galeri SET nama = ?, deskripsi = ?, gambar = ? WHERE id = ?');
+            $update->bind_param('sssi', $newName, $newDescription, $newImage, $id);
+            $update->execute();
+            if ($newImagePath !== false && !empty($event['gambar'])) {
+                $oldImage = 'uploads/' . basename($event['gambar']);
+                if (!delete_uploaded_file($oldImage)) {
+                    error_log('Gagal menghapus gambar lama: ' . basename($event['gambar']));
+                }
+            }
+            header('Location: event_galeri.php?status=success&message=' . urlencode('Event Galeri berhasil diperbarui'));
+            exit;
+        } catch (mysqli_sql_exception $exception) {
+            error_log('Gagal memperbarui event galeri: ' . $exception->getMessage());
+            if ($newImagePath !== false) {
+                delete_uploaded_file($newImagePath);
+            }
+            $error = 'Data gagal diperbarui. Silakan coba lagi.';
         }
     }
 }
@@ -231,7 +223,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </div>
             <?php endif; ?>
             
-            <form method="post" enctype="multipart/form-data">
+            <form method="post" enctype="multipart/form-data"><?php echo csrf_field(); ?>
                 <div class="form-group">
                     <label>Nama Event</label>
                     <input type="text" name="nama" value="<?php echo htmlspecialchars($event['nama']); ?>" required>

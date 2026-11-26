@@ -1,36 +1,36 @@
 <?php
-session_start();
+require_once __DIR__ . '/bootstrap.php';
+
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 include "koneksi.php";
 
 $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $username = mysqli_real_escape_string($conn, $_POST['username']);
-    $password = $_POST['password'];
+    verify_csrf_or_reject();
+    $username = trim(isset($_POST['username']) ? (string) $_POST['username'] : '');
+    $password = isset($_POST['password']) ? (string) $_POST['password'] : '';
 
-    // Validasi input
     if (empty($username) || empty($password)) {
         $error = "Username dan password harus diisi!";
     } else {
-        $query = "SELECT * FROM users WHERE username = '$username'";
-        $result = mysqli_query($conn, $query);
-        
-        if (mysqli_num_rows($result) == 1) {
-            $user = mysqli_fetch_assoc($result);
-            
-            if (password_verify($password, $user['password'])) {
+        $stmt = $conn->prepare("SELECT id, username, password FROM users WHERE username = ? LIMIT 1");
+        $stmt->bind_param("s", $username);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $user = $result->fetch_assoc();
+
+        if ($user && password_verify($password, $user['password'])) {
+                session_regenerate_id(true);
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['username'] = $user['username'];
                 $_SESSION['logged_in'] = true;
-                
-                // Redirect ke dashboard
+                $_SESSION['last_activity'] = time();
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
                 header("Location: dashboard.php");
                 exit;
-            } else {
-                $error = "Password salah!";
-            }
         } else {
-            $error = "Username tidak ditemukan!";
+            $error = "Username atau password tidak valid.";
         }
     }
 }
@@ -116,7 +116,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <div class="error"><?php echo $error; ?></div>
         <?php endif; ?>
         
-        <form method="post">
+        <form method="post"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label>Username:</label>
                 <input type="text" name="username" required>
@@ -130,9 +130,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <button type="submit">Login</button>
         </form>
         
-        <div class="register-link">
-            Belum punya akun? <a href="register.php">Daftar disini</a>
-        </div>
+        <p class="register-link">Akun admin hanya dapat dibuat oleh administrator gereja.</p>
     </div>
 </body>
 </html>

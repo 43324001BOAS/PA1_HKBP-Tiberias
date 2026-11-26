@@ -1,70 +1,46 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 $status = "";
 $message = "";
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $nama = mysqli_real_escape_string($conn, $_POST['nama']);
-    $deskripsi = mysqli_real_escape_string($conn, $_POST['deskripsi']);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nama = trim(isset($_POST['nama']) ? (string) $_POST['nama'] : '');
+    $deskripsi = trim(isset($_POST['deskripsi']) ? (string) $_POST['deskripsi'] : '');
+    $uploadError = '';
+    $imagePath = store_uploaded_image(
+        isset($_FILES['gambar']) ? $_FILES['gambar'] : null,
+        '',
+        2000000,
+        $uploadError
+    );
 
-    $uploadOk = 1;
-    $target_dir = "uploads/";
-    $imageFileType = strtolower(pathinfo($_FILES["gambar"]["name"], PATHINFO_EXTENSION));
-    $new_filename = uniqid() . '.' . $imageFileType;
-    $target_file = $target_dir . $new_filename;
-
-    // Cek apakah benar file gambar
-    $check = getimagesize($_FILES["gambar"]["tmp_name"]);
-    if ($check === false) {
-        $status = "error";
-        $message = "File bukan gambar.";
-        $uploadOk = 0;
-    }
-
-    // Cek ukuran gambar
-    if ($_FILES["gambar"]["size"] > 2000000) {
-        $status = "error";
-        $message = "Ukuran gambar terlalu besar (max 2MB).";
-        $uploadOk = 0;
-    }
-
-    // Cek format gambar
-    $allowedExtensions = ["jpg", "jpeg", "png", "gif"];
-    if (!in_array($imageFileType, $allowedExtensions)) {
-        $status = "error";
-        $message = "Hanya format JPG, JPEG, PNG & GIF yang diperbolehkan.";
-        $uploadOk = 0;
-    }
-
-    // DEBUG: tampilkan info file sebelum move_uploaded_file
-    // var_dump("TEMP FILE: " . $_FILES["gambar"]["tmp_name"]);
-    // var_dump("TARGET FILE: " . $target_file);
-    // die("DEBUG: Cek apakah path dan permission sudah benar."); // ← Kamu bisa hapus ini setelah upload berhasil
-
-    if ($uploadOk == 0) {
-        $status = "error";
+    if ($nama === ''  || $deskripsi === '') {
+        $status = 'error';
+        $message = 'Nama dan deskripsi wajib diisi.';
+    } elseif ($imagePath === false) {
+        $status = 'error';
+        $message = $uploadError;
     } else {
-        // Memindahkan file ke folder target
-        if (move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
-            var_dump($target_file); // Memeriksa path tujuan upload
-            $user_id = $_SESSION['user_id']; // Pastikan session sudah ada
-            echo $user_id;
-            $query = "INSERT INTO event_galeri (nama, deskripsi, gambar, user_id) 
-                      VALUES ('$nama', '$deskripsi', '$new_filename', '$user_id')";
-
-            if (mysqli_query($conn, $query)) {
-                header("Location: event_galeri.php?status=success&message=" . urlencode("Event Galeri berhasil ditambahkan"));
-                exit;
-            } else {
-                $status = "error";
-                $message = "Error: " . mysqli_error($conn);
-                unlink($target_file); // Hapus file yang sudah di-upload jika gagal
+        $filename = basename($imagePath);
+        $userId = (int) $_SESSION['user_id'];
+        try {
+            $stmt = $conn->prepare('INSERT INTO event_galeri (nama, deskripsi, gambar, user_id) VALUES (?, ?, ?, ?)');
+            $stmt->bind_param('sssi', $nama, $deskripsi, $filename, $userId);
+            $stmt->execute();
+            header('Location: event_galeri.php?status=success&message=' . urlencode('Event Galeri berhasil ditambahkan'));
+            exit;
+        } catch (mysqli_sql_exception $exception) {
+            error_log('Gagal menyimpan event galeri: ' . $exception->getMessage());
+            $absolutePath = __DIR__ . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $imagePath);
+            if (is_file($absolutePath) && !unlink($absolutePath)) {
+                error_log('Gagal membersihkan unggahan event galeri: ' . $filename);
             }
-        } else {
-            $status = "error";
-            $message = "Terjadi kesalahan saat mengupload gambar.";
+            $status = 'error';
+            $message = 'Event gagal disimpan. Silakan coba lagi.';
         }
     }
 }
@@ -280,7 +256,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <?php endif; ?>
         
         <div class="form-container">
-            <form method="post" enctype="multipart/form-data">
+            <form method="post" enctype="multipart/form-data"><?php echo csrf_field(); ?>
                 <div class="form-group">
                     <label for="nama" class="required">Nama Event</label>
                     <input type="text" id="nama" name="nama" required>

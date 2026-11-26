@@ -1,19 +1,28 @@
 <?php
-include "koneksi.php";
-$result = mysqli_query($conn, "SELECT * FROM galeri ORDER BY id DESC");
-if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['id'])) {
-    $id = $_GET['id'];
+require_once __DIR__ . '/auth.php';
 
-    $stmt = $conn->prepare("DELETE FROM galeri WHERE id = ?");
+include "koneksi.php";
+require_database_table($conn, 'peta');
+if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'])) {
+    $id = filter_var($_POST['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($id === false) {
+        http_response_code(400);
+        exit('ID tidak valid.');
+    }
+
+    $stmt = $conn->prepare("DELETE FROM peta WHERE id = ?");
     $stmt->bind_param("i", $id);
 
     if ($stmt->execute()) {
-        header("Location: galeri.php?status=deleted");
+        header("Location: peta.php?status=deleted");
         exit;
     } else {
-        die("Error menghapus data: " . $stmt->error);
+        error_log("Gagal menghapus data peta: " . $stmt->error);
+        http_response_code(500);
+        exit("Data peta gagal dihapus.");
     }
 }
+$result = mysqli_query($conn, "SELECT * FROM peta ORDER BY id DESC");
 $current_page = basename($_SERVER['PHP_SELF']);
 ?>
 <!DOCTYPE html>
@@ -30,6 +39,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <link
         href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap"
         rel="stylesheet">
+<meta name="csrf-token" content="<?php echo htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8'); ?>">
+    <script src="admin-actions.js" defer></script>
 </head>
 
 <body>
@@ -187,7 +198,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
     function confirmDelete(id) {
         if (confirm('Apakah Anda yakin ingin menghapus ayat ini?')) {
             // Redirect ke halaman PHP dengan parameter untuk menghapus
-            window.location.href = 'galeri.php?action=delete&id=' + id;
+            submitAdminDelete('peta.php', 'id', id);
         }
     }
 </script>

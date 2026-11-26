@@ -1,13 +1,15 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
-session_start(); // Tambahkan ini kalau session belum dimulai
+if (session_status() === PHP_SESSION_NONE) { session_start(); } // Tambahkan ini kalau session belum dimulai
 
 // Ambil data koor
 $result = mysqli_query($conn, "SELECT * FROM kategori_struktur_gereja ORDER BY id DESC");
 
 // Handle hapus data
-if (isset($_GET['action']) && $_GET['action'] == 'delete' && isset($_GET['id'])) {
-    $id = $_GET['id'];
+if (isset($_POST['action']) && $_POST['action'] == 'delete' && isset($_POST['id'])) {
+    $id = $_POST['id'];
 
     $stmt = $conn->prepare("DELETE FROM kategori_struktur_gereja WHERE id = ?");
     $stmt->bind_param("i", $id);
@@ -136,6 +138,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
 }
 
         </style>
+<meta name="csrf-token" content="<?php echo htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8'); ?>">
+    <script src="admin-actions.js" defer></script>
 </head>
 
 <body>
@@ -192,7 +196,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <script>
         function confirmDelete(id) {
             if (confirm('Apakah Anda yakin ingin menghapus dokumentasi kategori_struktur_gereja ini?')) {
-                window.location.href = 'kategori_struktur_gereja.php?action=delete&id=' + id;
+                submitAdminDelete('kategori_struktur_gereja.php', 'id', id);
             }
         }
     </script>

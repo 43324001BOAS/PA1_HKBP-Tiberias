@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
 
 // Validate and sanitize input
@@ -191,7 +193,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <?php echo $error; ?>
         </div>
         <?php endif; ?>      
-        <form method="POST">
+        <form method="POST"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="nama">Nama</label>
                 <textarea name="nama" id="nama" required><?php echo htmlspecialchars($jemaat['nama']); ?></textarea>

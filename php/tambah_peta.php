@@ -1,29 +1,31 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
+require_database_table($conn, 'peta');
 
 $status = "";
 $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Sanitize input to prevent SQL injection
-    $nama_event = mysqli_real_escape_string($conn, $_POST['nama_event']);
-    $deskripsi = mysqli_real_escape_string($conn, $_POST['deskripsi']);
-    $gambar = mysqli_real_escape_string($conn, $_POST['gambar']);
+    $nama_event = trim(isset($_POST['nama_event']) ? (string) $_POST['nama_event'] : '');
+    $deskripsi = trim(isset($_POST['deskripsi']) ? (string) $_POST['deskripsi'] : '');
+    $gambar = trim(isset($_POST['gambar']) ? (string) $_POST['gambar'] : '');
 
-    // Validate input
-    if (empty($nama_event) || empty($deskripsi) || empty($gambar)) {
+    if ($nama_event === '' || $deskripsi === '' || $gambar === '') {
         $status = "error";
-        $message = "Semua field harus diisi";
+        $message = "Semua field wajib diisi.";
     } else {
-        // Removed the tanggal field from the query
-        $query = "INSERT INTO galeri (nama_event, deskripsi, gambar) VALUES ('$nama_event', '$deskripsi',  '$gambar')";
-        
-        if (mysqli_query($conn, $query)) {
-            header("Location: galeri.php?status=success&message=" . urlencode("galeri berhasil ditambahkan"));
+        $userId = (int) $_SESSION['user_id'];
+        $stmt = $conn->prepare("INSERT INTO peta (nama_event, deskripsi, gambar, user_id) VALUES (?, ?, ?, ?)");
+        $stmt->bind_param("sssi", $nama_event, $deskripsi, $gambar, $userId);
+        if ($stmt->execute()) {
+            header("Location: peta.php?status=success&message=" . urlencode("Data peta berhasil ditambahkan"));
             exit;
         } else {
             $status = "error";
-            $message = "Error: " . mysqli_error($conn);
+            error_log("Gagal menambahkan data peta: " . $stmt->error);
+            $message = "Data peta gagal disimpan. Silakan coba lagi.";
         }
     }
 }
@@ -200,7 +202,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
         <?php endif; ?>
         
-        <form method="POST">
+        <form method="POST"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="nama_event">Nama Event:</label>
                 <textarea name="nama_event" id="nama_event" required><?php echo isset($_POST['nama_event']) ? htmlspecialchars($_POST['nama_event']) : ''; ?></textarea>

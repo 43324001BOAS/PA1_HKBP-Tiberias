@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/auth.php';
+
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 include "koneksi.php";
 
 $status = "";
@@ -11,56 +13,38 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $judul = mysqli_real_escape_string($conn, $_POST['judul']);
-    $keterangan = mysqli_real_escape_string($conn, $_POST['keterangan']);
-    $user_id = $_SESSION['user_id'];
+    $judul = trim(isset($_POST['judul']) ? (string) $_POST['judul'] : '');
+    $keterangan = trim(isset($_POST['keterangan']) ? (string) $_POST['keterangan'] : '');
+    $uploadError = '';
+    $filePath = store_uploaded_pdf(
+        isset($_FILES['file_pdf']) ? $_FILES['file_pdf'] : null,
+        'warta_jemaat',
+        15728640,
+        $uploadError
+    );
 
-    $file_pdf = '';
-    if (isset($_FILES['file_pdf']) && $_FILES['file_pdf']['error'] === UPLOAD_ERR_OK) {
-        $allowedExt = ['pdf'];
-        $fileTmp = $_FILES['file_pdf']['tmp_name'];
-        $fileName = basename($_FILES['file_pdf']['name']);
-        $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-
-        if (in_array($fileExt, $allowedExt)) {
-            $uploadDir = 'uploads/warta_jemaat/';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
-            $newFileName = uniqid('warta_jemaat', true) . '.' . $fileExt;
-            $uploadPath = $uploadDir . $newFileName;
-
-            if (move_uploaded_file($fileTmp, $uploadPath)) {
-                $file_pdf = $newFileName;
-            } else {
-                $status = "error";
-                $message = "Gagal mengunggah file.";
-            }
-        } else {
-            $status = "error";
-            $message = "Hanya file PDF yang diizinkan.";
-        }
-    } else {
+    if ($judul === '' || $keterangan === '') {
         $status = "error";
-        $message = "File PDF wajib diunggah.";
-    }
-
-    if ($status !== "error") {
-        if (empty($judul) || empty($keterangan) || empty($file_pdf)) {
+        $message = "Judul dan keterangan wajib diisi.";
+    } elseif ($filePath === false) {
+        $status = "error";
+        $message = $uploadError;
+    } else {
+        $fileName = basename($filePath);
+        $userId = (int) $_SESSION['user_id'];
+        try {
+            $stmt = $conn->prepare(
+                "INSERT INTO warta_jemaat (judul, keterangan, user_id, file_pdf) VALUES (?, ?, ?, ?)"
+            );
+            $stmt->bind_param("ssis", $judul, $keterangan, $userId, $fileName);
+            $stmt->execute();
+            header("Location: warta_jemaat.php?status=success&message=" . urlencode("Warta jemaat berhasil ditambahkan"));
+            exit;
+        } catch (mysqli_sql_exception $exception) {
+            error_log("Gagal menyimpan warta jemaat: " . $exception->getMessage());
+            delete_uploaded_file($filePath);
             $status = "error";
-            $message = "Semua field harus diisi.";
-        } else {
-            $query = "INSERT INTO warta_jemaat (judul, keterangan, user_id, file_pdf)
-                      VALUES ('$judul', '$keterangan', '$user_id', '$file_pdf')";
-
-            if (mysqli_query($conn, $query)) {
-                header("Location: warta_jemaat.php?status=success&message=" . urlencode("Warta jemaat berhasil ditambahkan"));
-                exit;
-            } else {
-                $status = "error";
-                $message = "Error: " . mysqli_error($conn);
-            }
+            $message = "Warta jemaat gagal disimpan. Silakan coba lagi.";
         }
     }
 }
@@ -237,7 +221,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </div>
     <?php endif; ?>
 
-    <form method="POST" enctype="multipart/form-data">
+    <form method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="judul">Judul:</label>
             <textarea name="judul" id="judul" required><?php echo isset($_POST['judul']) ? htmlspecialchars($_POST['judul']) : ''; ?></textarea>

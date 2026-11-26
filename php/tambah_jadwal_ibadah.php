@@ -1,11 +1,13 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
 
 $status = "";
 $message = "";
 
 // Pastikan pengguna sudah login dan user_id tersedia di sesi
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 if (!isset($_SESSION['user_id'])) {
     // Jika user_id tidak ada di sesi, redirect ke halaman login
     
@@ -210,7 +212,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
         <?php endif; ?>
         
-        <form method="POST">
+        <form method="POST"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="ibadah">Ibadah</label>
                 <textarea name="ibadah" id="ibadah" required><?php echo isset($_POST['ibadah']) ? htmlspecialchars($_POST['ibadah']) : ''; ?></textarea>

@@ -1,12 +1,14 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
 $status = "";
 $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $username = mysqli_real_escape_string($conn, $_POST["username"]);
-    $password = mysqli_real_escape_string($conn, $_POST["password"]);
-    $confirm = mysqli_real_escape_string($conn, $_POST["confirm"]);
+    $username = trim(isset($_POST["username"]) ? (string) $_POST["username"] : '');
+    $password = isset($_POST["password"]) ? (string) $_POST["password"] : '';
+    $confirm = isset($_POST["confirm"]) ? (string) $_POST["confirm"] : '';
 
     // Validasi input
     if (empty($username) || empty($password) || empty($confirm)) {
@@ -26,22 +28,26 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $message = "Password dan konfirmasi tidak cocok.";
     } else {
         // Cek apakah username sudah ada
-        $check_query = "SELECT * FROM users WHERE username = '$username'";
-        $check_result = mysqli_query($conn, $check_query);
+        $check_stmt = $conn->prepare("SELECT id FROM users WHERE username = ? LIMIT 1");
+        $check_stmt->bind_param("s", $username);
+        $check_stmt->execute();
+        $check_result = $check_stmt->get_result();
         
-        if (mysqli_num_rows($check_result) > 0) {
+        if ($check_result->num_rows > 0) {
             $status = "error";
             $message = "Username sudah digunakan.";
         } else {
             $hashed = password_hash($password, PASSWORD_DEFAULT);
-            $query = "INSERT INTO users (username, password) VALUES ('$username', '$hashed')";
+            $insert_stmt = $conn->prepare("INSERT INTO users (username, password) VALUES (?, ?)");
+            $insert_stmt->bind_param("ss", $username, $hashed);
 
-            if (mysqli_query($conn, $query)) {
+            if ($insert_stmt->execute()) {
                 header("Location: login.php?registered=true");
                 exit;
             } else {
                 $status = "error";
-                $message = "Gagal mendaftarkan user: " . mysqli_error($conn);
+                error_log("Pendaftaran admin gagal: " . $insert_stmt->error);
+                $message = "Pendaftaran gagal. Silakan coba lagi.";
             }
         }
     }
@@ -129,10 +135,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <h2>Register</h2>
 
     <?php if ($status == "error"): ?>
-        <div class="error"><?php echo $message; ?></div>
+        <div class="error"><?php echo htmlspecialchars($message, ENT_QUOTES, 'UTF-8'); ?></div>
     <?php endif; ?>
 
-    <form method="post">
+    <form method="post"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label>Username</label>
             <input type="text" name="username" required>

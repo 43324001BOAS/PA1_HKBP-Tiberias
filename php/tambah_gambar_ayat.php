@@ -1,63 +1,48 @@
 <?php
+require_once __DIR__ . '/auth.php';
+
 include "koneksi.php";
+require_database_table($conn, 'gambar_ayat');
 
 $status = "";
 $message = "";
-session_start();
-$user_id = $_SESSION['user_id'] ?? 0;
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $referensi = mysqli_real_escape_string($conn, $_POST['referensi']);
-    
-    // Handle file upload
-    $target_dir = "uploads/ayat/";
-    if (!is_dir($target_dir)) {
-        mkdir($target_dir, 0777, true);
-    }
-    
-    $target_file = $target_dir . basename($_FILES["gambar"]["name"]);
-    $uploadOk = 1;
-    $imageFileType = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
+    $referensi = trim(isset($_POST['referensi']) ? (string) $_POST['referensi'] : '');
+    $tanggalDibuat = date('Y-m-d');
+    $uploadError = '';
+    $imagePath = store_uploaded_image(
+        isset($_FILES['gambar']) ? $_FILES['gambar'] : null,
+        'ayat',
+        5000000,
+        $uploadError
+    );
 
-    // Check if image file is a actual image or fake image
-    $check = getimagesize($_FILES["gambar"]["tmp_name"]);
-    if ($check === false) {
+    if ($referensi === '') {
         $status = "error";
-        $message = "File bukan gambar.";
-        $uploadOk = 0;
-    }
-
-    // Check file size (max 5MB)
-    if ($_FILES["gambar"]["size"] > 5000000) {
+        $message = "Referensi ayat wajib diisi.";
+    } elseif ($imagePath === false) {
         $status = "error";
-        $message = "Ukuran gambar terlalu besar (maks 5MB).";
-        $uploadOk = 0;
-    }
-
-    // Allow certain file formats
-    $allowed_types = ["jpg", "jpeg", "png", "gif"];
-    if (!in_array($imageFileType, $allowed_types)) {
-        $status = "error";
-        $message = "Hanya format JPG, JPEG, PNG & GIF yang diperbolehkan.";
-        $uploadOk = 0;
-    }
-
-    // Check if $uploadOk is set to 0 by an error
-    if ($uploadOk == 1) {
-        if (move_uploaded_file($_FILES["gambar"]["tmp_name"], $target_file)) {
-            $query = "INSERT INTO gambar_ayat (user_id, referensi, gambar, tanggal_dibuat) VALUES ('$user_id', '$referensi', '$target_file', '$tanggal_dibuat')";
-            
-            if (mysqli_query($conn, $query)) {
-                header("Location: gambar_ayat.php?status=success&message=Gambar ayat berhasil ditambahkan");
-                exit;
-            } else {
-                unlink($target_file); // Hapus file yang sudah diupload jika query gagal
-                $status = "error";
-                $message = "Error: " . mysqli_error($conn);
+        $message = $uploadError;
+    } else {
+        $userId = (int) $_SESSION['user_id'];
+        try {
+            $stmt = $conn->prepare(
+                "INSERT INTO gambar_ayat (user_id, referensi, gambar, tanggal_dibuat) VALUES (?, ?, ?, ?)"
+            );
+            $stmt->bind_param("isss", $userId, $referensi, $imagePath, $tanggalDibuat);
+            $stmt->execute();
+            header("Location: gambar_ayat.php?status=success&message=Gambar ayat berhasil ditambahkan");
+            exit;
+        } catch (mysqli_sql_exception $exception) {
+            error_log("Gagal menyimpan gambar ayat: " . $exception->getMessage());
+            $absolutePath = __DIR__ . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $imagePath);
+            if (is_file($absolutePath) && !unlink($absolutePath)) {
+                error_log("Gagal membersihkan unggahan gambar ayat.");
             }
-        } else {
             $status = "error";
-            $message = "Maaf, terjadi error saat mengupload gambar.";
+            $message = "Gambar ayat gagal disimpan. Silakan coba lagi.";
         }
     }
 }
@@ -248,7 +233,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
         <?php endif; ?>
         
-        <form method="POST" enctype="multipart/form-data">
+        <form method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="referensi">Referensi:</label>
                 <input type="text" name="referensi" id="referensi" value="<?php echo isset($_POST['referensi']) ? htmlspecialchars($_POST['referensi']) : ''; ?>" required>

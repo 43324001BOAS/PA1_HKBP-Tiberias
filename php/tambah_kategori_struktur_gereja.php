@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/auth.php';
+
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 include "koneksi.php";
 
 $status = "";
@@ -200,7 +202,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     
 
-    <form method="POST">
+    <form method="POST"><?php echo csrf_field(); ?>
     <div class="form-group">
             <label for="nama_kategori">Nama Kategori</label>
             <input type="text" name="nama_kategori" id="nama_kategori" value="<?php echo isset($_POST['nama_kategori']) ? htmlspecialchars($_POST['nama_kategori']) : ''; ?>" required>
